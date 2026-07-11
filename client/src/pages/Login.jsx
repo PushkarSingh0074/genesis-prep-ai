@@ -65,11 +65,14 @@ function Login() {
         // Update the top-level Auth Context state engine
         authLogin(userPayload, res.data.token);
         
-        toast.success(`Welcome back, ${userPayload.name}! 🎉`);
+       toast.success(`Welcome back, ${userPayload.name}! 🎉`, {
+  duration: 1500,
+});
         
-        setTimeout(() => {
-          navigate("/dashboard");
-        }, 800);
+       setTimeout(() => {
+  toast.dismiss();
+  navigate("/dashboard");
+}, 1500);
       } else {
         throw new Error("Authentication response schema mismatch.");
       }

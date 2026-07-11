@@ -1,0 +1,326 @@
+/* =====================================================
+   AI CORE CONTAINER
+===================================================== */
+
+.ai-container{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:50%;
+    overflow:hidden;
+    animation:containerFloat 6s ease-in-out infinite;
+    transition:transform .25s ease,filter .35s ease;
+}
+
+/* =====================================================
+   GLASS BACKGROUND
+===================================================== */
+
+.glass-bg{
+    position:absolute;
+    width:88%;
+    height:88%;
+    border-radius:50%;
+    background:rgba(255,255,255,.04);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.08);
+}
+
+/* =====================================================
+   OUTER GLOW
+===================================================== */
+
+.ai-glow{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:
+    radial-gradient(
+        circle,
+        rgba(56,189,248,.55),
+        rgba(34,211,238,.18),
+        transparent 70%
+    );
+    filter:blur(45px);
+    animation:pulseGlow 4s ease-in-out infinite;
+}
+
+/* =====================================================
+   ENERGY CORE
+===================================================== */
+
+.ai-core{
+    position:absolute;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:
+    radial-gradient(
+        circle,
+        #a5f3fc,
+        #38bdf8 45%,
+        #0284c7
+    );
+
+    box-shadow:
+    0 0 20px #38bdf8,
+    0 0 40px #38bdf8,
+    0 0 80px #38bdf8,
+    0 0 140px rgba(56,189,248,.4);
+
+    animation:corePulse 2s ease-in-out infinite;
+}
+
+/* =====================================================
+   RINGS
+===================================================== */
+
+.ai-ring{
+    position:absolute;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    pointer-events:none;
+    opacity:.8;
+}
+
+/* =====================================================
+   PARTICLES
+===================================================== */
+
+.ai-particle{
+    position:absolute;
+    border-radius:50%;
+    background:#7dd3fc;
+
+    box-shadow:
+    0 0 8px #38bdf8,
+    0 0 18px #38bdf8;
+
+    pointer-events:none;
+}
+
+/* =====================================================
+   SMILE
+===================================================== */
+
+.ai-smile{
+    position:absolute;
+    left:50%;
+    bottom:32%;
+    transform:translateX(-50%);
+
+    height:10px;
+
+    border-bottom:4px solid #7dd3fc;
+    border-radius:0 0 100px 100px;
+
+    box-shadow:
+    0 0 15px #38bdf8,
+    0 0 35px #38bdf8;
+}
+
+/* =====================================================
+   PULSE
+===================================================== */
+
+.ai-pulse{
+    position:absolute;
+    width:75%;
+    height:75%;
+    border-radius:50%;
+    border:2px solid rgba(56,189,248,.25);
+    animation:pulseRing 3s infinite;
+}
+
+/* =====================================================
+   SCANNER
+===================================================== */
+
+.ai-scanner{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:50%;
+
+    background:
+    conic-gradient(
+        transparent 0deg,
+        rgba(56,189,248,.18) 40deg,
+        transparent 90deg
+    );
+
+    mix-blend-mode:screen;
+
+    animation:scannerRotate 5s linear infinite;
+}
+
+/* =====================================================
+   NEON BORDER
+===================================================== */
+
+.neon-border{
+    position:absolute;
+    width:94%;
+    height:94%;
+    border-radius:50%;
+
+    border:1px solid rgba(56,189,248,.35);
+
+    box-shadow:
+    0 0 20px rgba(56,189,248,.3);
+
+    animation:spinBorder 10s linear infinite;
+}
+
+/* =====================================================
+   STATES
+===================================================== */
+
+.ai-container.idle{
+    filter:brightness(1);
+}
+
+.ai-container.thinking{
+    filter:brightness(1.15);
+}
+
+.ai-container.listening{
+    filter:brightness(1.25);
+}
+
+.ai-container.speaking{
+    filter:brightness(1.4);
+}
+
+.ai-container.loading{
+    filter:brightness(1.6);
+}
+
+/* Speaking */
+
+.ai-container.speaking .ai-core{
+    animation:corePulse .45s infinite;
+}
+
+.ai-container.speaking .ai-pulse{
+    animation:pulseRing .6s infinite;
+}
+
+/* Listening */
+
+.ai-container.listening .ai-pulse{
+    animation:pulseRing 1s infinite;
+}
+
+/* Thinking */
+
+.ai-container.thinking .ai-scanner{
+    animation:scannerRotate 2.2s linear infinite;
+}
+
+/* Loading */
+
+.ai-container.loading .ai-scanner{
+    animation:scannerRotate .7s linear infinite;
+}
+
+.ai-container.loading .neon-border{
+    animation:spinBorder 2s linear infinite;
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes corePulse{
+
+0%{
+    transform:scale(1);
+}
+
+50%{
+    transform:scale(1.35);
+}
+
+100%{
+    transform:scale(1);
+}
+
+}
+
+@keyframes pulseGlow{
+
+0%{
+    transform:scale(.95);
+    opacity:.55;
+}
+
+50%{
+    transform:scale(1.1);
+    opacity:1;
+}
+
+100%{
+    transform:scale(.95);
+    opacity:.55;
+}
+
+}
+
+@keyframes pulseRing{
+
+0%{
+    transform:scale(.7);
+    opacity:1;
+}
+
+100%{
+    transform:scale(1.45);
+    opacity:0;
+}
+
+}
+
+@keyframes scannerRotate{
+
+from{
+    transform:rotate(0deg);
+}
+
+to{
+    transform:rotate(360deg);
+}
+
+}
+
+@keyframes spinBorder{
+
+from{
+    transform:rotate(0deg);
+}
+
+to{
+    transform:rotate(360deg);
+}
+
+}
+
+@keyframes containerFloat{
+
+0%{
+    transform:translateY(0px);
+}
+
+50%{
+    transform:translateY(-8px);
+}
+
+100%{
+    transform:translateY(0px);
+}
+
+}

@@ -79,16 +79,78 @@ const generateWithRetry = async (targetModel, promptString, executionRetries = 5
   throw lastEncounteredError;
 };
 
-// Helper utility to enforce processing speed guarantees on third-party calls
-const executeWithTimeoutAndRetry = async (targetModel, promptString) => {
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Gemini operations lifecycle timed out (30s threshold).")), 30000)
+// ============================================
+// Resilient Gemini Execution Engine
+// ============================================
+const executeWithTimeoutAndRetry = async (
+  targetModel,
+  promptString,
+  maxAttempts = 3
+) => {
+  let lastError;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let timeoutId;
+
+    try {
+      if (process.env.NODE_ENV === "development") {
+        console.log(
+          `🤖 Gemini execution attempt ${attempt}/${maxAttempts}`
+        );
+      }
+
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(
+            new Error(
+              `Gemini request timed out after 60 seconds. Attempt ${attempt}/${maxAttempts}.`
+            )
+          );
+        }, 60000);
+      });
+
+      const result = await Promise.race([
+        generateWithRetry(targetModel, promptString, 3),
+        timeoutPromise,
+      ]);
+
+      clearTimeout(timeoutId);
+
+      return result;
+    } catch (error) {
+      clearTimeout(timeoutId);
+
+      lastError = error;
+
+      console.error(
+        `⚠️ Gemini attempt ${attempt}/${maxAttempts} failed:`,
+        error.message
+      );
+
+      if (attempt < maxAttempts) {
+        const retryDelay = attempt * 2000;
+
+        if (process.env.NODE_ENV === "development") {
+          console.log(
+            `🔄 Retrying Gemini in ${retryDelay / 1000} seconds...`
+          );
+        }
+
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelay)
+        );
+      }
+    }
+  }
+
+  console.error(
+    "💥 Gemini failed after all recovery attempts:",
+    lastError?.message
   );
 
-  return await Promise.race([
-    generateWithRetry(targetModel, promptString),
-    timeoutPromise
-  ]);
+  throw new Error(
+    "AI analysis is temporarily taking longer than expected. Please retry your answer."
+  );
 };
 
 // ============================================
@@ -188,11 +250,10 @@ Return ONLY a JSON array of strings.
 };
 
 // ============================================
-// 2. Evaluate Candidate Answer (UPDATED)
+// 2. Evaluate Candidate Answer
 // ============================================
 export const evaluateAnswer = async (targetQuestion, candidateAnswer) => {
   try {
-    // 1. Replaced with new evaluation schema matching multi-category scoring metrics
     const evaluationSchema = {
       type: "object",
       properties: {
@@ -241,7 +302,6 @@ export const evaluateAnswer = async (targetQuestion, candidateAnswer) => {
 
     const modelInstance = getModel(evaluationSchema);
 
-    // 2. Replaced with your new prompt instructions
     const promptText = `
 You are a senior software engineering interviewer.
 

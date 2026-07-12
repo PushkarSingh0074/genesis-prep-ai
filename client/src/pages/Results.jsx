@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axios from "axios"; // Note: Ensure this matches your package import (usually "axios")
 
 import {
   FaHome,
@@ -80,7 +80,7 @@ function Results() {
           Please access your portfolio dashboard loops or session logs to parse specific analytical reports.
         </p>
         <button
-          onClick={() => navigate("/")} 
+          onClick={() => navigate("/dashboard")} 
           className="mt-6 px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500 text-white transition text-sm font-medium"
         >
           Return to Dashboard
@@ -155,7 +155,7 @@ function Results() {
           </div>
 
           <button
-            onClick={() => navigate("/")} 
+            onClick={() => navigate("/dashboard")} 
             className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition font-medium text-sm"
           >
             Back to Dashboard
@@ -444,7 +444,7 @@ function Results() {
             <motion.button
               whileHover={{ scale: 1.02, y: -4 }}
               whileTap={{ scale: 0.98 }}
-              onClick={() => navigate("/")} 
+              onClick={() => navigate("/dashboard")} 
               className="rounded-3xl bg-slate-900 border border-slate-800 p-6 transition hover:border-emerald-500 text-left focus:outline-none"
             >
               <FaHome className="text-3xl text-emerald-400 mb-4" />

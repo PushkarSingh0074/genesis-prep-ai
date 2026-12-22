@@ -15,3 +15,6 @@ body {
 button, a { transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease; }
 :focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.animate-fadeIn { animation: fadeIn .25s ease-out both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

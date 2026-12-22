@@ -3,6 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+
+// Generated once so the ring doesn't reshuffle on every render
+const BOOT_DOTS = Array.from({ length: 120 }, () => ({
+  radius: 320 + Math.random() * 80,
+  dur: 2 + Math.random() * 3,
+  delay: Math.random() * 2,
+}));
 function AIBoot() {
   const navigate = useNavigate();
 
@@ -62,9 +69,9 @@ function AIBoot() {
         }}
         className="absolute w-[900px] h-[900px] pointer-events-none"
       >
-        {[...Array(120)].map((_, i) => {
+        {BOOT_DOTS.map((d, i) => {
           const angle = (i / 120) * Math.PI * 2;
-          const radius = 320 + Math.random() * 80;
+          const radius = d.radius;
 
           return (
             <motion.div
@@ -80,8 +87,8 @@ function AIBoot() {
               }}
               transition={{
                 repeat: Infinity,
-                duration: 2 + Math.random() * 3,
-                delay: Math.random() * 2,
+                duration: d.dur,
+                delay: d.delay,
               }}
             />
           );

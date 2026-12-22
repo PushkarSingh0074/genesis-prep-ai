@@ -2,6 +2,19 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import GenesisOrb from "./GenesisOrb";
 
+
+// Generated once at load so particles don't jump to new positions on every re-render
+const rand = (n, base = 0) => base + Math.random() * n;
+const makeParticles = (count, durBase, durRange) =>
+  Array.from({ length: count }, () => ({
+    size: `${rand(2, 1)}px`,
+    left: `${rand(100)}%`,
+    top: `${rand(100)}%`,
+    dur: rand(durRange, durBase),
+    delay: rand(5),
+  }));
+const STARS = makeParticles(120, 2, 5);
+const GLOWS = makeParticles(18, 4, 3);
 function WelcomeScreen() {
   const navigate = useNavigate();
 
@@ -55,24 +68,19 @@ function WelcomeScreen() {
 
       {/* High Density Matte Space Particle Starfield */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(120)].map((_, i) => (
+        {STARS.map((st, i) => (
           <motion.div
             key={i}
             className="absolute rounded-full bg-white"
-            style={{
-              width: `${Math.random() * 2 + 1}px`,
-              height: `${Math.random() * 2 + 1}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
+            style={{ width: st.size, height: st.size, left: st.left, top: st.top }}
             animate={{
               opacity: [0.15, 0.9, 0.15],
               scale: [1, 1.8, 1],
             }}
             transition={{
-              duration: 2 + Math.random() * 5,
+              duration: st.dur,
               repeat: Infinity,
-              delay: Math.random() * 5,
+              delay: st.delay,
             }}
           />
         ))}
@@ -80,23 +88,18 @@ function WelcomeScreen() {
 
       {/* Isolated Ambient Large Highlights */}
       <div className="absolute inset-0 pointer-events-none">
-        {[...Array(18)].map((_, i) => (
+        {GLOWS.map((st, i) => (
           <motion.div
             key={i}
             className="absolute rounded-full bg-cyan-300"
-            style={{
-              width: "4px",
-              height: "4px",
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
+            style={{ width: "4px", height: "4px", left: st.left, top: st.top }}
             animate={{
               opacity: [0.2, 1, 0.2],
             }}
             transition={{
-              duration: 4 + Math.random() * 3,
+              duration: st.dur,
               repeat: Infinity,
-              delay: Math.random() * 5,
+              delay: st.delay,
             }}
           />
         ))}

@@ -13,6 +13,8 @@ function Interview() {
 
   // Hydrate state directly from localStorage fallback to secure context against hard refreshes
   const getInitialState = () => {
+    // A fresh navigation always wins; the cache is only for hard refreshes mid-interview
+    if (location.state && Object.keys(location.state).length > 0) return location.state;
     const cached = localStorage.getItem("active_interview_session");
     if (cached) {
       try {
@@ -34,6 +36,11 @@ function Interview() {
     interviewType = "Technical",
     interview = null,
   } = sessionState;
+
+  // No interview to run (direct visit, cleared cache): go back instead of a blank 'Preparing...' screen
+  useEffect(() => {
+    if (!interview?._id) navigate("/interview-options", { replace: true });
+  }, [interview, navigate]);
 
   const [voiceMessage, setVoiceMessage] = useState("");
   const [currentQuestion, setCurrentQuestion] = useState(() => {

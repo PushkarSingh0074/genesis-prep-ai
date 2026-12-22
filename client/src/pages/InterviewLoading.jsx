@@ -46,6 +46,8 @@ function InterviewLoading() {
 
     const finish = setTimeout(() => {
       if (!cancelLoading) {
+        // New interview: drop any leftover progress from a previous one
+        ["active_interview_session", "active_interview_current_question", "active_interview_elapsed_seconds"].forEach((k) => localStorage.removeItem(k));
         navigate("/interview", { state });
       }
     }, 800 + Math.random() * 900);

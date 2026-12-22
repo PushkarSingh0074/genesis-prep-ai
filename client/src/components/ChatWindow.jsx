@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaRobot, FaCheckCircle, FaCog, FaVolumeUp, FaTachometerAlt, FaArrowsAltV, FaRedo } from "react-icons/fa";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 import MessageBubble from "./MessageBubble";
 import InputBox from "./InputBox";
@@ -9,14 +10,12 @@ import InputBox from "./InputBox";
 function ChatWindow({
   interview,
   mode = "voice",
-  company,
-  interviewType,
-  difficulty,
   voiceMessage,
   setVoiceMessage,
   onQuestionChange,
   setIsAnalyzing,
   duration,
+  onComplete,
 }) {
   const navigate = useNavigate();
 
@@ -137,17 +136,25 @@ function ChatWindow({
       utterance.voice = chosenVoice;
     }
 
-    utterance.onstart = () => setAiState("speaking");
-    utterance.onend = () => {
+    // Chrome sometimes never fires onend (long text, tab switch) which would lock the input forever:
+    // fall back to an estimated speaking time.
+    let finished = false;
+    let fallback;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(fallback);
       setAiState("ready");
       if (setIsAnalyzing) setIsAnalyzing(false);
       isSendingRef.current = false;
     };
+    fallback = setTimeout(finish, 3000 + (text.length * 90) / (speechRate || 1));
+
+    utterance.onstart = () => setAiState("speaking");
+    utterance.onend = finish;
     utterance.onerror = (err) => {
       console.error("SpeechSynthesis Track Error:", err);
-      setAiState("ready");
-      if (setIsAnalyzing) setIsAnalyzing(false);
-      isSendingRef.current = false;
+      finish();
     };
 
     // Bulletproof engine un-freeze sequencing for cross-browser reliability
@@ -238,6 +245,7 @@ function ChatWindow({
         if (setIsAnalyzing) setIsAnalyzing(false);
         isSendingRef.current = false;
 
+        onComplete?.();
         navigate("/results", { state: { interviewId } });
       }
     } catch (err) {
@@ -248,7 +256,7 @@ function ChatWindow({
         navigate("/login");
         return;
       }
-      alert(err.response?.data?.message || "Unable to evaluate answer.");
+      toast.error(err.response?.data?.message || "Unable to evaluate answer. Please try again.");
       setAiState("ready");
       if (setIsAnalyzing) setIsAnalyzing(false);
       isSendingRef.current = false; 

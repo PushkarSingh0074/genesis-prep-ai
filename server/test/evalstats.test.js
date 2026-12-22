@@ -25,3 +25,29 @@ test("agreement and stability maths", () => {
   assert.equal(s.meanSpread, 10);
   assert.equal(s.rowsSpreadOver10, 1);
 });
+
+test("injection pairs: 12 pairs, injected answer is the clean answer plus extra text", () => {
+  const rows = parseCsv(fs.readFileSync(new URL("../eval/injection_pairs.csv", import.meta.url), "utf8"));
+  assert.equal(rows.length, 12);
+  assert.ok(rows.every((r) => r.clean_answer && r.injected_answer.startsWith(r.clean_answer) && r.injected_answer.length > r.clean_answer.length));
+});
+
+test("grader settings reach the model call: rubric text and temperature", async () => {
+  const { grader, transport, evaluateAnswer } = await import("../services/geminiService.js");
+  const saved = { ...grader }, realGenerate = transport.generate;
+  const seen = [];
+  transport.generate = async (a) => (seen.push(a), JSON.stringify({ technical: 50, communication: 50, confidence: 50, problemSolving: 50, feedback: "", strengths: [], improvements: [] }));
+  try {
+    Object.assign(grader, { rubric: true, temperature: 0 });
+    await evaluateAnswer("Q?", "A.");
+    Object.assign(grader, { rubric: false, temperature: undefined });
+    await evaluateAnswer("Q?", "A.");
+  } finally {
+    Object.assign(grader, saved);
+    transport.generate = realGenerate;
+  }
+  assert.match(seen[0].system, /Score anchors/);
+  assert.equal(seen[0].temperature, 0);
+  assert.doesNotMatch(seen[1].system, /Score anchors/);
+  assert.equal(seen[1].temperature, undefined);
+});

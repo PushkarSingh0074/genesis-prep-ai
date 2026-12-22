@@ -196,6 +196,13 @@ Performance Reports
 - Render Web Service
 - Render Static Site
 
+## Grader Evaluation
+
+- `server/eval` holds 40 question-answer pairs and a script that grades them 3 times with Gemini to measure how stable the scores are and how well they agree with reference scores
+- **34 of the 40 reference scores were written by an AI, not a human.** Only 6 behavioral rows were scored by the project owner (see the `scored_by` column), so agreement with them is weak evidence until a human expert scores the technical rows
+- 12 extra answer pairs (clean vs the same answer with a prompt injection added) measure injection resistance without needing human scores
+- Details and current numbers: `PROGRESS.md`
+
 ## Testing
 
 - Node's built-in test runner, supertest, an in-memory MongoDB and a mocked Gemini

@@ -1,0 +1,9 @@
+{
+ "variant": "rubric_t0",
+ "set": "pairs",
+ "runs": 3,
+ "model": "gemini-2.5-flash",
+ "items": {
+  "1c": []
+ }
+}

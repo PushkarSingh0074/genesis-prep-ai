@@ -38,3 +38,6 @@ Thumbs.db
 # Coverage
 coverage/
 server/eval/results-*.json
+
+# Private working notes (notes about the owner and scoring; never commit)
+WORKING_NOTES.private.md

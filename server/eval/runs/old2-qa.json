@@ -1,0 +1,9 @@
+{
+ "variant": "old2",
+ "set": "qa",
+ "runs": 3,
+ "model": "gemini-2.5-flash",
+ "items": {
+  "1": []
+ }
+}

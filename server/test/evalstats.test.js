@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import fs from "fs";
 import { parseCsv, agreement, stability, spearman } from "../eval/stats.js";
 
-test("the eval set has 40 pairs and an empty human_score column", () => {
+test("the eval set has 40 pairs with question and answer filled in", () => {
   const rows = parseCsv(fs.readFileSync(new URL("../eval/qa_pairs.csv", import.meta.url), "utf8"));
   assert.equal(rows.length, 40);
-  assert.ok(rows.every((r) => r.human_score === "" && r.question && r.answer));
+  assert.ok(rows.every((r) => r.question && r.answer));
 });
 
 test("csv parser handles quotes, commas and newlines", () => {

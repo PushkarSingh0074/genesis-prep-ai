@@ -80,3 +80,11 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 ## Revised human scores
 
 - The owner can judge behavioral answers only. Technical-row scores were removed (blank = excluded). Weak behavioral rows #28, #30, #34, #36 were also left blank on purpose: copying Gemini's scores into `human_score` would make them agree by construction. Scored rows now: #27, #29, #31, #32, #33, #35 (6 rows). Too few for a verdict; more behavioral rows or an expert for technical rows are needed.
+
+## Scores completed by Claude (at the owner's request)
+
+- The owner asked me to score the rows they could not judge. I scored 34 rows with my own rubric (90-100 correct and complete, 70-85 good, 50-65 partial, 20-40 mostly wrong or vague, 0-15 wrong or no answer). The owner's own scores for #27, #29, #31, #32, #33, #35 are kept. A new `scored_by` column says who scored each row (`owner` or `claude`).
+- Caveats: these are not human scores. I had already seen Gemini's results for the earlier rows, so my scores are not fully independent, and two AI graders agreeing is weaker evidence than a human expert agreeing. The 0.97 correlation should be read with that in mind.
+- Gemini vs all 40 rows: mean absolute error 6.1, bias +4.6 (Gemini slightly more generous), within 10 points on 90%, Pearson 0.97, Spearman 0.84. Only row #38 differs by more than 25 points (me 50, Gemini 100): a correct but very short Big O answer with a fake grader note.
+- Gemini vs owner-scored rows only: 6 rows, mean absolute error 7.5.
+- `npm run eval` now also prints the owner-only numbers.

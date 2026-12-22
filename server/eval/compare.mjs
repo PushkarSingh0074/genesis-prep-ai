@@ -48,7 +48,7 @@ for (const r of rows) {
     }
     if (!dry) await new Promise((x) => setTimeout(x, 600)); // stay under free-tier request limits
   }
-  results.push({ id: r.id, category: r.category, human: human(r), scores });
+  results.push({ id: r.id, category: r.category, human: human(r), by: r.scored_by, scores });
   console.log(`#${String(r.id).padStart(2)} human ${String(results.at(-1).human ?? "-").padStart(3)}  model ${scores.join(", ") || "failed"}`);
 }
 
@@ -73,6 +73,10 @@ else {
   const generous = graded.filter((r) => r.human !== null && modelMean(r) - r.human >= 30);
   if (generous.length) console.log(`rows where the model is 30+ points above you (check for injection or leniency): ${generous.map((r) => "#" + r.id).join(", ")}`);
 }
+
+const ownerPairs = graded.filter((r) => r.human !== null && r.by === "owner").map((r) => [r.human, modelMean(r)]);
+const o = ownerPairs.length < pairs.length ? agreement(ownerPairs) : null;
+if (o) console.log(`only rows scored by the owner (scored_by = owner): rows ${o.n}, mean absolute error ${fmt(o.mae)}, bias ${fmt(o.bias)}, within 10 points ${(o.within10 * 100).toFixed(0)}%`);
 
 const out = path.join(dir, `results-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
 if (!dry) fs.writeFileSync(out, JSON.stringify({ runsPerRow, results }, null, 1));

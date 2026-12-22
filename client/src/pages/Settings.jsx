@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 import { FaMicrophone, FaBell, FaSave, FaUndo } from "react-icons/fa";
 
+import { confirmAction } from "../components/ConfirmDialog";
 function Settings() {
   const defaultSettings = {
     voice: "Female",
@@ -35,8 +36,8 @@ function Settings() {
     toast.success("Settings saved successfully! 🎉");
   };
 
-  const resetSettings = () => {
-    if (!window.confirm("Reset all customizations back to platform defaults?")) return;
+  const resetSettings = async () => {
+    if (!(await confirmAction("Reset all settings to their defaults?", "Reset"))) return;
     setSettings(defaultSettings);
     localStorage.removeItem("settings");
     toast.success("Settings reset to platform defaults.");
@@ -51,7 +52,6 @@ function Settings() {
 
   return (
     <div className="flex h-screen bg-slate-950">
-      <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

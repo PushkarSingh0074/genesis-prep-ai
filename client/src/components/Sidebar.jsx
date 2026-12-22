@@ -14,6 +14,7 @@ import {
   FaSignOutAlt,
 } from "react-icons/fa";
 
+import { confirmAction } from "./ConfirmDialog";
 function Sidebar() {
   const [collapsed, setCollapsed] = useState(true);
   const closeTimer = useRef(null);
@@ -43,8 +44,8 @@ function Sidebar() {
     }, 250);
   };
 
-  const handleLogout = () => {
-    if (!window.confirm("Are you sure you want to log out?")) return;
+  const handleLogout = async () => {
+    if (!(await confirmAction("Log out of Genesis Prep AI?", "Log out"))) return;
     logout();
     toast.success("Logged out successfully!");
     navigate("/login", { replace: true });

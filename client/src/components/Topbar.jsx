@@ -142,7 +142,16 @@ function Topbar() {
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        setNotifications(data.notifications || []);
+        // Respect the alert toggles from the Settings page
+        let prefs = {};
+        try { prefs = JSON.parse(localStorage.getItem("settings")) || {}; } catch { /* use defaults */ }
+        const off = {
+          interview: prefs.interviewNotifications === false,
+          score: prefs.interviewNotifications === false,
+          achievement: prefs.achievementNotifications === false,
+          resume: prefs.resumeNotifications === false,
+        };
+        setNotifications((data.notifications || []).filter((n) => !off[n.type]));
       } catch (error) {
         console.error("Failed to load notifications", error);
       }

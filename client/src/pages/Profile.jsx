@@ -2,13 +2,14 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 
 import { FaEnvelope, FaUpload, FaFilePdf, FaCalendarAlt, FaArrowUp, FaStar, FaLayerGroup, FaChartBar, FaShieldAlt, FaCloud, FaCrown, FaLink, FaPhone, FaTimes, FaHistory, FaRobot, FaLightbulb, FaExternalLinkAlt } from "react-icons/fa";
 
+import { confirmAction } from "../components/ConfirmDialog";
 const getAtsInterpretation = (score) => {
   if (score >= 85) return { label: "Excellent Alignment", color: "text-emerald-400" };
   if (score >= 70) return { label: "Good Framework", color: "text-cyan-400" };
@@ -219,7 +220,7 @@ function Profile() {
   };
 
   const handleDeleteResume = async () => {
-    if (!window.confirm("Delete your current resume? This will clear all AI metrics and erase the file permanently.")) return;
+    if (!(await confirmAction("Delete your resume? Its analysis and the file will be removed permanently.", "Delete"))) return;
     try {
       const token = localStorage.getItem("token");
       const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -312,7 +313,6 @@ function Profile() {
 
   return (
     <div className="flex h-screen bg-slate-950 select-none text-white overflow-hidden">
-      <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">

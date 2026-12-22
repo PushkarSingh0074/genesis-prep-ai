@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { FaEye, FaDownload, FaTrash, FaFileAlt, FaFilter, FaTimes } from "react-icons/fa";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 
+import { confirmAction } from "../components/ConfirmDialog";
 function History() {
   const navigate = useNavigate();
 
@@ -145,7 +146,6 @@ function History() {
 
   return (
     <div className="flex h-screen bg-slate-950">
-      <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -398,7 +398,7 @@ function History() {
 
                             <button
                               onClick={async () => {
-                                if (!window.confirm(`Permanently delete this interview report session with ${item.company || "General Session"}?`)) return;
+                                if (!(await confirmAction(`Delete your ${item.company || "interview"} session and its report? This cannot be undone.`, "Delete"))) return;
 
                                 try {
                                   const token = localStorage.getItem("token");

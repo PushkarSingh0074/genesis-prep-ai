@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import {
   FaEnvelope,
   FaLock,
@@ -65,14 +65,8 @@ function Login() {
         // Update the top-level Auth Context state engine
         authLogin(userPayload, res.data.token);
         
-       toast.success(`Welcome back, ${userPayload.name}! 🎉`, {
-  duration: 1500,
-});
-        
-       setTimeout(() => {
-  toast.dismiss();
-  navigate("/dashboard");
-}, 1500);
+        toast.success(`Welcome back, ${userPayload.name}!`);
+        navigate("/dashboard");
       } else {
         throw new Error("Authentication response schema mismatch.");
       }
@@ -87,7 +81,6 @@ function Login() {
 
   return (
     <div className="min-h-screen bg-slate-950 flex justify-center items-center px-6 select-none">
-      <Toaster position="top-right" reverseOrder={false} />
 
       <motion.form
         initial={{ opacity: 0, y: 25 }}

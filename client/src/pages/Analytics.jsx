@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { FaSyncAlt, FaChartBar, FaFire, FaHeartbeat, FaAward } from "react-icons/fa";
 
 import Sidebar from "../components/Sidebar";
@@ -135,7 +135,6 @@ function Analytics() {
 
   return (
     <div className="flex h-screen bg-slate-950">
-      <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-0">

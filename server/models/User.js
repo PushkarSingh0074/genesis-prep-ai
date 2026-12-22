@@ -26,6 +26,14 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    // Profile details edited on the Profile page (without these Mongoose silently drops them)
+    phone: { type: String, default: "", trim: true, maxlength: 30 },
+    college: { type: String, default: "", trim: true, maxlength: 120 },
+    branch: { type: String, default: "", trim: true, maxlength: 80 },
+    year: { type: String, default: "", trim: true, maxlength: 10 },
+    linkedin: { type: String, default: "", trim: true, maxlength: 200 },
+    github: { type: String, default: "", trim: true, maxlength: 200 },
+
     // Resume File Path
     resume: {
       type: mongoose.Schema.Types.ObjectId,

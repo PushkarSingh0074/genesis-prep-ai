@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import {
   FaUser,
   FaEnvelope,
@@ -60,7 +60,6 @@ function Register() {
 
   return (
     <div className="min-h-screen bg-slate-950 flex justify-center items-center px-6 select-none">
-      <Toaster position="top-right" reverseOrder={false} />
 
       <motion.form
         initial={{ opacity: 0, y: 20 }}

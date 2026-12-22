@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
 
 import { Toaster } from "react-hot-toast";
+import { ConfirmHost } from "./components/ConfirmDialog.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -15,8 +16,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <App />
       </AuthProvider>
 
+      <ConfirmHost />
       <Toaster
-        position="top-right"
+        position="bottom-right"
         reverseOrder={false}
       />
     </BrowserRouter>

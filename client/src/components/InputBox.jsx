@@ -69,7 +69,7 @@ function InputBox({ sendMessage, disabled = false }) {
             }}
             placeholder={
               disabled
-                ? "AI is analyzing your answer..."
+                ? "Please wait..."
                 : "Type your answer..."
             }
             className="

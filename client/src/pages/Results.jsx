@@ -19,6 +19,7 @@ import {
 
 import { generatePDF } from "../utils/pdfGenerator";
 
+import PageLoader from "../components/PageLoader";
 function Results() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,13 +90,7 @@ function Results() {
     );
   }
 
-  if (loading) {
-    return (
-      <div className="h-screen flex justify-center items-center bg-slate-950 text-white font-semibold tracking-wide animate-pulse">
-        Loading Results...
-      </div>
-    );
-  }
+  if (loading) return <PageLoader shell={false} />;
 
   const score = result?.overallScore ?? 0;
 

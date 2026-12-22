@@ -10,6 +10,7 @@ import Topbar from "../components/Topbar";
 import { FaEnvelope, FaUpload, FaFilePdf, FaCalendarAlt, FaArrowUp, FaStar, FaLayerGroup, FaChartBar, FaShieldAlt, FaCloud, FaCrown, FaLink, FaPhone, FaTimes, FaHistory, FaRobot, FaLightbulb, FaExternalLinkAlt } from "react-icons/fa";
 
 import { confirmAction } from "../components/ConfirmDialog";
+import PageLoader from "../components/PageLoader";
 const getAtsInterpretation = (score) => {
   if (score >= 85) return { label: "Excellent Alignment", color: "text-emerald-400" };
   if (score >= 70) return { label: "Good Framework", color: "text-cyan-400" };
@@ -42,11 +43,10 @@ function Profile() {
   });
 
   const uploadStages = [
-    "Uploading data streams...",
-    "Extracting document structure...",
-    "Analyzing contextual semantics...",
-    "Generating premium ATS indices...",
-    "Finalizing profile synchronization!"
+    "Uploading your resume...",
+    "Reading your resume...",
+    "Scoring it against ATS checks...",
+    "Almost done...",
   ];
 
   const fetchProfileAndTelemetry = async () => {
@@ -183,14 +183,21 @@ function Profile() {
 
   const triggerAnimatedUpload = async (file) => {
     if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      toast.error("Please choose a PDF file.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("That file is over 5 MB. Please upload a smaller PDF.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    // Real progress: cycle the status text while the server does the actual work
+    const stageTimer = setInterval(() => setUploadUploadingStep((n) => Math.min(n + 1, uploadStages.length - 1)), 1800);
     try {
       setUploading(true);
       setUploadUploadingStep(0);
-
-      for (let i = 1; i < uploadStages.length; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 700));
-        setUploadUploadingStep(i);
-      }
 
       const formDataPayload = new FormData();
       formDataPayload.append("resume", file);
@@ -205,13 +212,14 @@ function Profile() {
         },
       });
 
-      toast.success("Resume context synchronized smoothly! 🎉");
+      toast.success("Resume uploaded and analysed.");
       await fetchProfileAndTelemetry();
       window.dispatchEvent(new Event("profileUpdated"));
     } catch (err) {
       console.error(err);
-      toast.error(err.response?.data?.message || "File translation matrix failed.");
+      toast.error(err.response?.data?.message || "Upload failed. Please try again.");
     } finally {
+      clearInterval(stageTimer);
       setUploading(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -303,13 +311,7 @@ function Profile() {
     return Object.fromEntries(Object.entries(categories).filter(([, v]) => v.length > 0));
   }, [user, resumeAnalysis]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen w-screen bg-slate-950 items-center justify-center text-cyan-400 font-bold font-mono text-sm tracking-widest">
-        LOADING CORE ENGINE DATA STREAMS...
-      </div>
-    );
-  }
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex h-screen bg-slate-950 select-none text-white overflow-hidden">
@@ -331,7 +333,7 @@ function Profile() {
 
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
             
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl flex flex-col sm:flex-row items-center gap-6 relative overflow-hidden">
+            <div className="glass rounded-2xl p-6 shadow-2xl flex flex-col sm:flex-row items-center gap-6 relative overflow-hidden">
 
               <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-purple-600 flex items-center justify-center font-bold font-mono text-3xl shadow-xl text-white border-2 border-slate-800">
                 {user?.name ? user.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0,2) : "UI"}
@@ -387,7 +389,7 @@ function Profile() {
             <div className="space-y-6">
               <div 
                 onDragEnter={handleDrag} onDragOver={handleDrag} onDragLeave={handleDrag} onDrop={handleDrop}
-                className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6"
+                className="glass rounded-2xl p-6 shadow-2xl space-y-6"
               >
                 <div className="flex justify-between items-start">
                   <div>
@@ -445,16 +447,13 @@ function Profile() {
                     </div>
                   </div>
                 ) : (
-                  <div className={`border-2 border-dashed rounded-xl p-8 text-center transition ${isDragActive ? "border-cyan-500 bg-cyan-500/5" : "border-slate-800"}`}>
-                    <FaUpload className="mx-auto text-3xl text-slate-700 mb-3" />
-                    <h4 className="text-sm font-bold text-slate-400">No resume uploaded yet</h4>
-                    <button 
-                      disabled={uploading}
-                      onClick={() => fileInputRef.current?.click()} 
-                      className="mt-4 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      Upload First Resume
-                    </button>
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition ${isDragActive ? "scale-[1.01] border-cyan-400 bg-cyan-400/10" : "border-slate-700 hover:border-cyan-400/60 hover:bg-cyan-400/5"}`}
+                  >
+                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-sky-500 text-xl text-white shadow-lg"><FaUpload /></span>
+                    <h4 className="mt-4 font-semibold text-white">{isDragActive ? "Drop your PDF here" : "Drag and drop your resume"}</h4>
+                    <p className="mt-1 text-sm text-slate-400">or click to browse. PDF only, up to 5 MB.</p>
                   </div>
                 )}
 
@@ -486,7 +485,7 @@ function Profile() {
                     </div>
                   )}
 
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6">
+                  <div className="glass rounded-2xl p-6 shadow-2xl grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6">
                     <div className="flex flex-col items-center justify-center">
                       <div className="relative w-32 h-34 flex items-center justify-center">
                         <svg className="absolute inset-0 -rotate-90" width="128" height="128">
@@ -527,7 +526,7 @@ function Profile() {
             </div>
 
             <div className="space-y-6">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+              <div className="glass rounded-2xl p-5 shadow-xl space-y-3">
                 <div className="flex justify-between items-center text-xs font-bold text-slate-400 uppercase tracking-wider">
                   <span>Profile completion</span>
                   <span className="font-mono text-cyan-400">{profileCompletionDetails.percentage}%</span>
@@ -547,7 +546,7 @@ function Profile() {
               </div>
 
               {resumeAnalysis && (
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                <div className="glass rounded-2xl p-5 shadow-xl space-y-3">
                   <div className="flex justify-between items-center">
                     <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Resume ATS score</h4>
                     <span className="text-xs font-extrabold font-mono text-emerald-400">{resumeAnalysis.atsScore ?? 0}%</span>
@@ -558,7 +557,7 @@ function Profile() {
                 </div>
               )}
 
-              <div className={`${computedCorporateMatching.length ? "" : "hidden"} bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3`}>
+              <div className={`${computedCorporateMatching.length ? "" : "hidden"} glass rounded-2xl p-5 shadow-xl space-y-3`}>
                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Company match</h4>
                 <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                   {computedCorporateMatching.map((corp, index) => (
@@ -575,7 +574,7 @@ function Profile() {
           </div>
 
           {resumeHistory.length > 0 && (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div className="glass rounded-2xl p-6 shadow-2xl">
               <div className="flex items-center gap-2 mb-4 border-b border-slate-800 pb-3">
                 <FaHistory className="text-cyan-400 text-sm" />
                 <h3 className="text-base font-bold text-white">Historical Profile Iterations</h3>
@@ -603,7 +602,7 @@ function Profile() {
             </div>
           )}
 
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+          <div className="glass rounded-2xl p-6 shadow-2xl">
             <div className="flex items-center gap-2 border-b border-slate-800 pb-4 mb-6">
               <FaLayerGroup className="text-cyan-400 text-lg" />
               <div>
@@ -666,7 +665,7 @@ function Profile() {
             />
             <motion.div 
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden z-10 text-slate-200"
+              className="glass rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden z-10 text-slate-200"
             >
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/20">
                 <h3 className="text-lg font-bold text-white">Edit profile</h3>

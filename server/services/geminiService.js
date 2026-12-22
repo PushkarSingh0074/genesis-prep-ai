@@ -156,6 +156,30 @@ const executeWithTimeoutAndRetry = async (
 // ============================================
 // 1. Generate Interview Questions
 // ============================================
+// Concrete guidance so each option the user picks produces visibly different questions
+const COMPANY_STYLE = {
+  Amazon: "Amazon: ownership, customer obsession, bias for action, scalability and cost-aware design (Leadership Principles).",
+  Google: "Google: algorithmic depth, clean problem solving, large-scale distributed systems, data-driven reasoning.",
+  Microsoft: "Microsoft: strong fundamentals, collaboration, product thinking, cloud (Azure) and enterprise-scale software.",
+  Meta: "Meta: move fast, impact at scale, product-minded engineering, social graph and feed-style systems.",
+  Apple: "Apple: craftsmanship, attention to detail, performance and privacy, tight hardware/software integration.",
+};
+const TYPE_GUIDE = {
+  Technical: "ONLY technical questions: data structures and algorithms, coding, system design, debugging and core CS. No behavioral questions.",
+  HR: "ONLY behavioral and HR questions (STAR style): teamwork, conflict, failure, leadership, motivation, culture fit. No coding or system design.",
+  Mixed: "A balanced mix: about half technical (coding, design, CS) and half behavioral, alternating between them.",
+  "Resume Based": "Grounded in the candidate's own background.",
+};
+const DIFFICULTY_GUIDE = {
+  Easy: "Easy: entry-level / fresher. Fundamentals, short answers, no tricky edge cases.",
+  Medium: "Medium: 2-4 years experience. Applied problems, trade-offs, some edge cases.",
+  Hard: "Hard: senior level. Deep trade-offs, scale, failure modes, ambiguous requirements, follow-up depth.",
+};
+const guidance = (company, type, difficulty) => `
+Company style: ${COMPANY_STYLE[company] || company}
+Round type: ${TYPE_GUIDE[type] || type}
+Difficulty: ${DIFFICULTY_GUIDE[difficulty] || difficulty}`;
+
 export const generateQuestions = async (
   company,
   interviewType,
@@ -204,8 +228,7 @@ Include elements targeting:
 - Behavioral questions matching the company culture.
 - One appropriate system design question if applicable to the seniority level.
 
-Difficulty Constraints: ${difficulty}
-Interview Classification: ${interviewType}
+${guidance(company, "Resume Based", difficulty)}
 
 Return ONLY a JSON array of strings.
 `;
@@ -219,11 +242,9 @@ Questions must progressively increase in difficulty.
 Avoid generic questions.
 Each question must be concise.
 
-Interview Classification:
-${interviewType}
+${guidance(company, interviewType, difficulty)}
 
-Difficulty Constraints:
-${difficulty}
+Every question must clearly fit the company style, round type and difficulty above.
 
 Return ONLY a JSON array of strings.
 `;

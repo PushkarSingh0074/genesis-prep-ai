@@ -8,9 +8,11 @@ import RecentSession from "../components/RecentSession";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 import { motion } from "framer-motion";
-import { FaClipboardCheck, FaChartLine, FaTrophy } from "react-icons/fa";
+import { FaClipboardCheck, FaChartLine, FaTrophy, FaMicrophone, FaKeyboard, FaFileUpload } from "react-icons/fa";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { Planet } from "../components/Logo";
 
+import PageLoader from "../components/PageLoader";
 function Home() {
   const navigate = useNavigate();
 
@@ -75,57 +77,16 @@ function Home() {
     };
   }, [fetchDashboard]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-slate-950 animate-pulse">
-        <div className="hidden h-full w-64 border-r border-slate-900 bg-slate-950/40 md:block" />
-
-        <div className="flex flex-1 flex-col overflow-y-auto p-6">
-          <div className="space-y-6">
-            <div className="h-16 rounded-2xl border border-slate-800 bg-slate-900" />
-
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-              <div className="h-52 rounded-3xl border border-slate-800 bg-slate-900 xl:col-span-5" />
-
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:col-span-7">
-                <div className="h-52 rounded-3xl border border-slate-800 bg-slate-900" />
-
-                <div className="h-52 rounded-3xl border border-slate-800 bg-slate-900" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {[...Array(4)].map((_, index) => (
-                <div
-                  key={index}
-                  className="h-40 rounded-2xl border border-slate-800 bg-slate-900"
-                />
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="space-y-6 lg:col-span-2">
-                <div className="h-72 rounded-2xl border border-slate-800 bg-slate-900" />
-
-                <div className="h-56 rounded-2xl border border-slate-800 bg-slate-900" />
-              </div>
-
-              <div className="space-y-6">
-                <div className="h-64 rounded-2xl border border-slate-800 bg-slate-900" />
-
-                <div className="h-48 rounded-2xl border border-slate-800 bg-slate-900" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoader />;
 
   const metrics = dashboard?.metrics || {};
   const userDetails = dashboard?.user || {};
   const skillMastery = dashboard?.skillMastery || [];
   const recentInterviews = dashboard?.recentInterviews || [];
+  const trend = [...recentInterviews].reverse().map((i) => ({
+    label: new Date(i.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
+    score: i.overallScore,
+  }));
   const firstName = (userDetails?.fullName || "there").split(" ")[0];
 
   const stats = [
@@ -186,6 +147,29 @@ function Home() {
               </div>
             </section>
 
+            {/* Quick start */}
+            <section>
+              <h2 className="mb-4 text-lg font-semibold text-white">Start practicing</h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {[
+                  { icon: <FaMicrophone />, title: "Voice interview", text: "Hear the question, answer out loud.", to: "/interview-options", state: { mode: "voice" }, tone: "from-cyan-400 to-sky-500" },
+                  { icon: <FaKeyboard />, title: "Text interview", text: "Read the question, type your answer.", to: "/interview-options", state: { mode: "text" }, tone: "from-fuchsia-400 to-violet-500" },
+                  { icon: <FaFileUpload />, title: "Resume round", text: "Questions built from your own resume.", to: "/profile", tone: "from-amber-300 to-orange-500" },
+                ].map((a) => (
+                  <button
+                    key={a.title}
+                    type="button"
+                    onClick={() => navigate(a.to, a.state ? { state: a.state } : undefined)}
+                    className="glass group rounded-2xl p-5 text-left transition hover:-translate-y-1"
+                  >
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${a.tone} text-lg text-white shadow-lg`}>{a.icon}</span>
+                    <p className="mt-4 font-semibold text-white">{a.title}</p>
+                    <p className="mt-1 text-sm text-slate-400">{a.text}</p>
+                  </button>
+                ))}
+              </div>
+            </section>
+
             {/* Stats */}
             <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {stats.map((st, i) => (
@@ -206,6 +190,29 @@ function Home() {
                 </motion.div>
               ))}
             </section>
+
+            {/* Score trend */}
+            {trend.length > 1 && (
+              <section className="glass rounded-2xl p-5">
+                <h2 className="mb-3 text-lg font-semibold text-white">Score trend</h2>
+                <div className="h-44">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={trend} margin={{ left: -20, right: 8, top: 8 }}>
+                      <defs>
+                        <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#38d9f3" stopOpacity={0.45} />
+                          <stop offset="100%" stopColor="#38d9f3" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <XAxis dataKey="label" tick={{ fill: "#8892a6", fontSize: 11 }} axisLine={false} tickLine={false} />
+                      <YAxis domain={[0, 100]} tick={{ fill: "#8892a6", fontSize: 11 }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ background: "#0b0d12", border: "1px solid #252a35", borderRadius: 10, color: "#fff" }} />
+                      <Area type="monotone" dataKey="score" stroke="#38d9f3" strokeWidth={2.5} fill="url(#trendFill)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </section>
+            )}
 
             {/* Recent sessions */}
             <section>

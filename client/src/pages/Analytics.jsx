@@ -11,6 +11,7 @@ import TopicChart from "../components/TopicChart";
 import PiePerformance from "../components/PiePerformance";
 import StatsCard from "../components/StatsCard";
 
+import PageLoader from "../components/PageLoader";
 function Analytics() {
   const navigate = useNavigate();
   const [dashboardData, setDashboardData] = useState(null);
@@ -83,29 +84,7 @@ function Analytics() {
     return topicPerformance.filter((t) => (t.value ?? 0) < 75);
   }, [topicPerformance]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen bg-slate-950 overflow-hidden select-none">
-        <Sidebar />
-        <div className="flex-1 flex flex-col min-h-0 animate-pulse">
-          <Topbar />
-          <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8 pointer-events-none">
-            <div className="h-12 w-1/3 bg-slate-800 rounded-xl" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {[...Array(4)].map((_, idx) => (
-                <div key={idx} className="h-32 bg-slate-900 border border-slate-800 rounded-2xl p-5" />
-              ))}
-            </div>
-            <div className="h-72 bg-slate-900 border border-slate-800 rounded-2xl" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="h-64 bg-slate-900 border border-slate-800 rounded-2xl" />
-              <div className="h-64 bg-slate-900 border border-slate-800 rounded-2xl" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoader />;
 
   if (metrics.totalInterviews === 0) {
     return (
@@ -156,7 +135,7 @@ function Analytics() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+            <div className="glass rounded-2xl p-5 flex flex-col justify-between shadow-xl">
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-gray-400 text-sm font-medium">Interview Readiness</p>
@@ -199,7 +178,7 @@ function Analytics() {
             />
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="glass rounded-2xl p-6 shadow-xl">
             <div>
               <h2 className="text-white text-xl font-semibold">Performance Trend</h2>
               <p className="text-gray-500 text-sm mt-1">Your scores over time</p>
@@ -216,7 +195,7 @@ function Analytics() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div className="glass rounded-2xl p-5 shadow-xl">
               <h2 className="text-white text-lg font-semibold mb-1">Average Score by Category</h2>
               <p className="text-gray-500 text-xs mb-5">Average score per category</p>
               {allInterviews.length > 0 ? (
@@ -228,7 +207,7 @@ function Analytics() {
               )}
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div className="glass rounded-2xl p-5 shadow-xl">
               <h2 className="text-white text-lg font-semibold mb-1">Interview Distribution</h2>
               <p className="text-gray-500 text-xs mb-5">Sessions by category</p>
               {allInterviews.length > 0 ? (
@@ -242,7 +221,7 @@ function Analytics() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div className="glass rounded-2xl p-6 shadow-xl">
               <h2 className="text-white text-lg font-semibold mb-5">💪 Strong Topics</h2>
               <div className="space-y-4">
                 {strongTopics.length > 0 ? (
@@ -263,7 +242,7 @@ function Analytics() {
               </div>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div className="glass rounded-2xl p-6 shadow-xl">
               <h2 className="text-white text-lg font-semibold mb-5">⚠️ Needs Improvement</h2>
               <div className="space-y-4">
                 {weakTopics.length > 0 ? (

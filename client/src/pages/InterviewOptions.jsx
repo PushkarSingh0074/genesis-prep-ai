@@ -19,7 +19,11 @@ const TYPES = [
   { name: "Mixed", description: "Technical and HR" },
   { name: "Resume Based", description: "Built from your resume" },
 ];
-const DIFFICULTIES = ["Easy", "Medium", "Hard"];
+const DIFFICULTIES = [
+  { name: "Easy", description: "Fresher" },
+  { name: "Medium", description: "2-4 years" },
+  { name: "Hard", description: "Senior" },
+];
 const COUNTS = [5, 10, 15, 20];
 const MINUTES = { 5: 8, 10: 15, 15: 22, 20: 30 };
 
@@ -40,10 +44,14 @@ function Choice({ active, onClick, children, className = "" }) {
   );
 }
 
-function Section({ title, children }) {
+function Section({ title, step, hint, children }) {
   return (
-    <section>
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-cyan-300/80">{title}</h2>
+    <section className="glass rounded-2xl p-5 sm:p-6">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-sky-500 text-xs font-bold text-white">{step}</span>
+        <h2 className="font-semibold text-white">{title}</h2>
+        {hint && <span className="ml-auto hidden text-xs text-slate-500 sm:block">{hint}</span>}
+      </div>
       {children}
     </section>
   );
@@ -97,7 +105,7 @@ function InterviewOptions() {
   };
 
   return (
-    <div className="h-screen overflow-y-auto bg-slate-950">
+    <div className="h-screen overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -116,8 +124,8 @@ function InterviewOptions() {
           {mode === "voice" ? "Voice" : "Text"} interview · about {MINUTES[questions]} minutes
         </p>
 
-        <div className="mt-10 space-y-8">
-          <Section title="Company">
+        <div className="mt-8 space-y-5">
+          <Section step={1} title="Company" hint="Sets the question style">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {COMPANIES.map(({ name, icon: Icon, color }) => (
                 <Choice key={name} active={company === name} onClick={() => setCompany(name)} className="flex flex-col items-center gap-2 py-4 text-center">
@@ -128,7 +136,7 @@ function InterviewOptions() {
             </div>
           </Section>
 
-          <Section title="Type">
+          <Section step={2} title="Round type" hint="Technical, behavioral or both">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {TYPES.map((t) => (
                 <Choice key={t.name} active={interviewType === t.name} onClick={() => setInterviewType(t.name)}>
@@ -148,19 +156,20 @@ function InterviewOptions() {
             )}
           </Section>
 
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-            <Section title="Difficulty">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Section step={3} title="Difficulty">
               <div className="grid grid-cols-3 gap-3">
                 {DIFFICULTIES.map((d) => (
-                  <Choice key={d} active={difficulty === d} onClick={() => setDifficulty(d)} className="text-center">
-                    {d}
+                  <Choice key={d.name} active={difficulty === d.name} onClick={() => setDifficulty(d.name)} className="text-center">
+                    <span className="block font-medium text-white">{d.name}</span>
+                    <span className="text-xs text-slate-500">{d.description}</span>
                   </Choice>
                 ))}
               </div>
             </Section>
 
-            <Section title="Questions">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Section step={4} title="Number of questions">
+              <div className="grid grid-cols-4 gap-3">
                 {COUNTS.map((n) => (
                   <Choice key={n} active={questions === n} onClick={() => setQuestions(n)} className="text-center">
                     {n}
@@ -173,7 +182,7 @@ function InterviewOptions() {
       </motion.div>
 
       {/* Sticky start bar */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-slate-800 bg-slate-950/90 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 border-t border-slate-800 bg-slate-950/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-4">
           <p className="truncate text-sm text-slate-400">
             {company} · {interviewType} · {difficulty} · {questions} questions

@@ -6,6 +6,7 @@ import {
   FaPaperPlane,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
+import toast from "react-hot-toast";
 
 function VoiceRecorder({
   onTranscript,
@@ -59,7 +60,7 @@ function VoiceRecorder({
       window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Speech Recognition is not supported.");
+      toast.error("Voice input needs Chrome or Edge. You can type your answer below instead.");
       return;
     }
 
@@ -90,7 +91,13 @@ function VoiceRecorder({
       };
 
       recognition.onerror = (err) => {
-        console.error("Speech error:", err);
+        if (err.error === "not-allowed" || err.error === "service-not-allowed") {
+          toast.error("Microphone is blocked. Allow it in your browser's address bar, or type your answer below.");
+        } else if (err.error === "no-speech") {
+          toast("Didn't hear anything. Tap the mic and try again.");
+        } else if (err.error !== "aborted") {
+          toast.error("Voice input stopped. Tap the mic to try again.");
+        }
         setIsListening(false);
       };
 
@@ -122,10 +129,10 @@ function VoiceRecorder({
   };
 
   return (
-    <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-950 p-5">
+    <div className="glass mt-5 rounded-2xl p-5">
       {/* Header */}
       <div className="flex justify-between items-center mb-5">
-        <h2 className="text-white font-semibold">Voice Assistant</h2>
+        <h2 className="text-white font-semibold">Your answer</h2>
         <span
           className={`px-3 py-1 rounded-full text-xs font-semibold ${
             isListening
@@ -170,10 +177,10 @@ function VoiceRecorder({
           <FaVolumeUp className="text-cyan-400" />
           <span className="text-white font-medium">
             {isListening
-              ? "Listening (Click button to finish)..."
+              ? "Listening... tap the square when you finish"
               : isAnalyzing
               ? "AI is analyzing..."
-              : "Tap to Speak"}
+              : "Tap the mic, then speak"}
           </span>
         </div>
 
@@ -199,7 +206,7 @@ function VoiceRecorder({
       {/* Dynamic Transcript Live view Frame */}
       <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-4">
         <div className="flex justify-between items-center mb-3">
-          <p className="text-gray-400 text-xs uppercase tracking-wide">Transcript Preview</p>
+          <p className="text-gray-400 text-xs uppercase tracking-wide">What we heard</p>
           <span className="text-xs text-cyan-400 font-medium">
             {transcript ? `${transcript.split(/\s+/).filter(Boolean).length} words` : "0 words"}
           </span>
@@ -209,7 +216,7 @@ function VoiceRecorder({
           value={transcript}
           onChange={(e) => setTranscript(e.target.value)}
           disabled={isAnalyzing}
-          placeholder="Click the microphone above and speak to transcribe your response..."
+          placeholder="Your spoken answer appears here. You can also type or edit it."
           className="w-full min-h-[90px] resize-none bg-transparent outline-none text-white text-sm leading-7 placeholder:text-gray-500 disabled:opacity-60"
         />
       </div>
@@ -235,7 +242,7 @@ function VoiceRecorder({
           onClick={sendAnswer}
           disabled={!transcript.trim() || isAnalyzing}
           className={`
-            rounded-xl py-3 flex items-center justify-center gap-2 font-semibold transition
+            rounded-xl py-3 flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold transition
             ${
               transcript.trim() && !isAnalyzing
                 ? "bg-gradient-to-r from-cyan-500 to-sky-400 text-white hover:opacity-90 shadow-lg shadow-cyan-500/30"

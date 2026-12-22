@@ -8,6 +8,7 @@ import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 
 import { confirmAction } from "../components/ConfirmDialog";
+import PageLoader from "../components/PageLoader";
 function History() {
   const navigate = useNavigate();
 
@@ -126,23 +127,7 @@ function History() {
     });
   };
 
-  if (loading) {
-    return (
-      <div className="flex h-screen bg-slate-950 overflow-hidden animate-pulse">
-        <div className="w-64 h-full bg-slate-950/40 border-r border-slate-900 hidden md:block" />
-        <div className="flex-1 flex flex-col p-4 sm:p-8 space-y-8 overflow-y-auto">
-          <div className="flex justify-between items-center">
-            <div className="space-y-3">
-              <div className="h-10 w-64 bg-slate-800 rounded-xl" />
-              <div className="h-5 w-48 bg-slate-800/60 rounded-lg" />
-            </div>
-            <div className="h-12 w-48 bg-slate-800 rounded-xl" />
-          </div>
-          <div className="h-96 w-full bg-slate-900 border border-slate-800 rounded-2xl" />
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex h-screen bg-slate-950">
@@ -304,7 +289,7 @@ function History() {
             </div>
           )}
 
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="glass rounded-2xl overflow-hidden shadow-2xl">
             {interviews.length === 0 ? (
               <div className="py-16 flex flex-col items-center justify-center">
                 <FaFileAlt className="text-5xl text-slate-800 mb-5" />

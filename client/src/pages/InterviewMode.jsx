@@ -1,183 +1,81 @@
-import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FaMicrophone, FaKeyboard, FaArrowLeft } from "react-icons/fa";
+import { FaMicrophone, FaKeyboard, FaArrowLeft, FaCheck } from "react-icons/fa";
 import { Planet } from "../components/Logo";
 
-function InterviewMode() {
+const MODES = [
+  {
+    id: "voice",
+    icon: FaMicrophone,
+    title: "Voice interview",
+    tag: "Most realistic",
+    tone: "from-cyan-400 to-sky-500",
+    glow: "hover:shadow-[0_20px_60px_-20px_rgba(56,217,243,.55)] hover:border-cyan-400/60",
+    points: ["The AI reads each question aloud", "You answer out loud, like a real call", "Best for speaking confidence"],
+  },
+  {
+    id: "text",
+    icon: FaKeyboard,
+    title: "Text interview",
+    tag: "Quiet and fast",
+    tone: "from-fuchsia-400 to-violet-500",
+    glow: "hover:shadow-[0_20px_60px_-20px_rgba(192,132,252,.55)] hover:border-violet-400/60",
+    points: ["Read each question on screen", "Type your answer at your own pace", "Works anywhere, no microphone"],
+  },
+];
+
+export default function InterviewMode() {
   const navigate = useNavigate();
-  const backRoute = "/dashboard";
-  const glowRef = useRef(null);
-
-  const selectMode = (mode) => {
-    navigate("/interview-options", { state: { mode } });
-  };
-
-  const cardTransition = {
-    duration: 0.15,
-    ease: "easeOut",
-  };
-
-  useEffect(() => {
-    let frame;
-
-    const move = (e) => {
-      if (frame) cancelAnimationFrame(frame);
-
-      frame = requestAnimationFrame(() => {
-        if (!glowRef.current) return;
-
-        const x = (e.clientX / window.innerWidth - 0.5) * 16;
-        const y = (e.clientY / window.innerHeight - 0.5) * 16;
-
-        glowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-    };
-
-    window.addEventListener("mousemove", move, { passive: true });
-
-    return () => {
-      window.removeEventListener("mousemove", move);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 flex flex-col justify-center items-center px-5 py-20 text-center">
-      <div className="absolute top-4 left-4 sm:top-8 sm:left-8 z-20">
-        <motion.button
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4 }}
-          whileHover={{ scale: 1.05, x: -3 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => navigate(backRoute)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/70 backdrop-blur-md border border-slate-700 text-gray-300 hover:text-white hover:border-cyan-500 transition duration-200"
-        >
-          <FaArrowLeft />
-          Back
-        </motion.button>
-      </div>
-
-      <motion.div
-        ref={glowRef}
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.25, 0.55, 0.25],
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 8,
-          ease: "easeInOut",
-        }}
-        className="absolute w-[400px] h-[400px] sm:w-[700px] sm:h-[700px] rounded-full bg-cyan-500/10 blur-[150px] pointer-events-none will-change-transform"
-      />
-
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", stiffness: 120 }}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden px-5 py-16 text-center">
+      <button
+        type="button"
+        onClick={() => navigate("/dashboard")}
+        className="glass absolute left-4 top-4 z-20 flex items-center gap-2 rounded-xl px-4 py-2 text-sm text-slate-300 transition hover:text-white sm:left-8 sm:top-8"
       >
-        <Planet size={typeof window !== "undefined" && window.innerWidth < 640 ? 280 : 400} />
+        <FaArrowLeft /> Back
+      </button>
+
+      <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 110 }}>
+        <Planet size={window.innerWidth < 640 ? 230 : 290} />
       </motion.div>
 
-      <motion.h1
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="text-white text-3xl sm:text-5xl font-bold mt-6 sm:mt-10"
-      >
-        Choose your <span className="text-shimmer">interview mode</span>
+      <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-2 text-3xl font-bold text-white sm:text-5xl">
+        How do you want to <span className="text-shimmer">practice?</span>
       </motion.h1>
+      <p className="mt-3 text-slate-400">Pick a style. You can change it next time.</p>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.7 }}
-        className="text-gray-400 mt-3 text-base sm:text-lg"
-      >
-        I want to start my AI interview
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 0, y: 120 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          delay: 0.8,
-          type: "spring",
-          stiffness: 120,
-          damping: 14,
-        }}
-        className="flex w-full flex-col items-center gap-5 sm:w-auto sm:flex-row sm:gap-10 mt-8 sm:mt-16"
-      >
-        <motion.div
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              selectMode("voice");
-            }
-          }}
-          whileHover={{ scale: 1.03, y: -8, transition: cardTransition }}
-          whileTap={{ scale: 0.98, transition: { duration: 0.08 } }}
-          onClick={() => selectMode("voice")}
-          className="cursor-pointer bg-slate-900 border border-cyan-500 rounded-3xl p-8 w-full max-w-xs sm:w-80 shadow-xl hover:shadow-cyan-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-cyan-400"
-        >
-          <div className="w-20 h-20 rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 flex items-center justify-center mx-auto">
-            <FaMicrophone className="text-white text-3xl" />
-          </div>
-
-          <h2 className="text-white text-2xl font-bold text-center mt-8">
-            Voice Interview
-          </h2>
-
-          <p className="text-gray-400 text-center mt-4 leading-7 text-sm">
-            AI speaks every question.
-            <br />
-            Reply naturally using your voice.
-          </p>
-
-          <div className="mt-8 bg-cyan-500 text-center py-3 rounded-xl text-white font-semibold text-sm transition-colors duration-150 hover:bg-cyan-400">
-            Recommended
-          </div>
-        </motion.div>
-
-        <motion.div
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              selectMode("text");
-            }
-          }}
-          whileHover={{ scale: 1.03, y: -8, transition: cardTransition }}
-          whileTap={{ scale: 0.98, transition: { duration: 0.08 } }}
-          onClick={() => selectMode("text")}
-          className="cursor-pointer bg-slate-900 border border-purple-500 rounded-3xl p-8 w-full max-w-xs sm:w-80 shadow-xl hover:shadow-purple-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-purple-400"
-        >
-          <div className="w-20 h-20 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center mx-auto">
-            <FaKeyboard className="text-white text-3xl" />
-          </div>
-
-          <h2 className="text-white text-2xl font-bold text-center mt-8">
-            Text Interview
-          </h2>
-
-          <p className="text-gray-400 text-center mt-4 leading-7 text-sm">
-            Read AI questions.
-            <br />
-            Answer by typing.
-          </p>
-
-          <div className="mt-8 bg-purple-500 text-center py-3 rounded-xl text-white font-semibold text-sm transition-colors duration-150 hover:bg-purple-400">
-            Fast Mode
-          </div>
-        </motion.div>
-      </motion.div>
+      <div className="mt-8 grid w-full max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2">
+        {MODES.map((m, i) => (
+          <motion.button
+            key={m.id}
+            type="button"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 + i * 0.1, type: "spring", stiffness: 120, damping: 16 }}
+            whileHover={{ y: -6 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/interview-options", { state: { mode: m.id } })}
+            className={`glass rounded-3xl p-7 text-left transition-shadow focus:outline-none focus:ring-2 focus:ring-cyan-400 ${m.glow}`}
+          >
+            <div className="flex items-center justify-between">
+              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${m.tone} text-2xl text-white shadow-lg`}>
+                <m.icon />
+              </span>
+              <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300">{m.tag}</span>
+            </div>
+            <h2 className="mt-5 text-xl font-bold text-white">{m.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {m.points.map((p) => (
+                <li key={p} className="flex items-start gap-2 text-sm text-slate-400">
+                  <FaCheck className="mt-1 shrink-0 text-xs text-cyan-300" /> {p}
+                </li>
+              ))}
+            </ul>
+          </motion.button>
+        ))}
+      </div>
     </div>
   );
 }
-
-export default InterviewMode;

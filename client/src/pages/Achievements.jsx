@@ -6,6 +6,7 @@ import { FaTrophy, FaFire, FaStar, FaLock, FaCheckCircle } from "react-icons/fa"
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 
+import PageLoader from "../components/PageLoader";
 function Achievements() {
   const [achievements, setAchievements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,16 +84,7 @@ function Achievements() {
   const level = useMemo(() => Math.floor(totalXP / 200) + 1, [totalXP]);
   const nextLevelXP = useMemo(() => level * 200, [level]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-slate-950 animate-pulse">
-        <div className="hidden h-full w-64 border-r border-slate-900 bg-slate-950/40 md:block" />
-        <div className="flex flex-1 items-center justify-center font-semibold text-white">
-          Loading achievements dashboard...
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex h-screen bg-slate-950">

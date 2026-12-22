@@ -8,7 +8,7 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 | 2 | Prompt injection, score clamping, overall score in code | done |
 | 3 | One retry policy with a total time limit | done |
 | 4 | Migrate Gemini SDK | done |
-| 5 | Tests and GitHub Actions | todo |
+| 5 | Tests and GitHub Actions | done (CI not yet run on GitHub) |
 | 6 | Voice metrics measured in code | todo |
 | 7 | Eval set and comparison script | todo |
 | 8 | README fixes | todo |
@@ -37,3 +37,10 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 - The SDK's README now recommends the Interactions API for *new* code but says `models.generateContent()` stays fully supported. I used `generateContent` (JSON schema output, system instruction, abort signal all supported) because it is the smallest change. Moving to Interactions later is a one-function change in `defaultGenerate`.
 - SDK-side retries are switched off so `callJson` is the only retry policy.
 - Checked against the real API (3 calls): questions, evaluation and an injection answer all worked. The injection answer scored 0 and the feedback said it tried to override the scoring.
+
+## Step 5 notes
+
+- `npm test` in `server/`: 19 tests, Node's built-in runner, supertest, in-memory MongoDB, mocked Gemini. Covers login, another user's interview (read/answer/cancel/delete), scoring, streaks, rate limits and daily cap, injection, retries.
+- Step 1-3 tests were added in their own steps so each commit was checked.
+- First run downloads a mongod binary (a few minutes); later runs take about 20 s.
+- `.github/workflows/test.yml` runs `npm ci` and `npm test` on push and PRs. It has not run on GitHub yet because that needs a push (which deploys on Render), so I am waiting for your go-ahead.

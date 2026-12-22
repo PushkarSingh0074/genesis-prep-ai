@@ -10,7 +10,7 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 | 4 | Migrate Gemini SDK | done |
 | 5 | Tests and GitHub Actions | done (CI not yet run on GitHub) |
 | 6 | Voice metrics measured in code | done |
-| 7 | Eval set and comparison script | todo |
+| 7 | Eval set and comparison script | done |
 | 8 | README fixes | todo |
 
 ## Findings from reading the code first
@@ -50,3 +50,9 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 - The browser records when speech-recognition results arrive. A gap of 1.5 s or more between results counts as a pause. The server counts words and filler words from the transcript, computes words/min, and stores it on the question (`speech`) and as a summary on the interview.
 - Shown separately: a line in the chat feedback ("Measured from your voice (not AI scored)") and a "How you spoke" card on the Results page. Never mixed into the AI scores. Typed answers get no measurement.
 - Limits, stated in the UI text and code: Chrome often removes "um"/"uh" before we see the transcript, so the filler count undercounts; "like" is not counted because it is often not a filler; pace starts at the first result, so it is approximate; edited transcripts are measured as sent. Not tested with a real microphone (the test browser has none).
+
+## Step 7 notes
+
+- `server/eval/qa_pairs.csv`: 40 question-answer pairs I wrote (24 technical, 16 behavioral). They range from strong to wrong on purpose, and 4 contain prompt-injection attempts. The `human_score` column is empty. I did not fill it and will not; there is no quality label column either, so nothing nudges your grading.
+- `npm run eval` (in `server/`) grades each row 3 times with the app's own `evaluateAnswer`, then prints stability (spread between the 3 gradings) and, once you have filled scores in, agreement (mean absolute error, bias, Pearson and Spearman correlation, share within 10 points, rows where the model is 30+ above you). `--dry` runs with a fake model and no API calls; `--runs`, `--limit` change size. Raw results go to `server/eval/results-*.json` (git-ignored).
+- Not run against real Gemini over all 40 rows (120 calls, uses your quota). Only the dry run and unit tests of the maths have run.

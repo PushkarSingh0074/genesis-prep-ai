@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "eval": "node eval/compare.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "keywords": [

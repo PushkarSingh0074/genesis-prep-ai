@@ -48,6 +48,7 @@ export const createInterview = async (req, res) => {
       difficulty,
       mode,
       resumeBased: useResume,
+      questionCount: questions.length,
       status: "in-progress",
       questions: questions.map((q) => ({
         question: q,

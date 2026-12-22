@@ -43,8 +43,15 @@ export const getInterviewHistory = async (req, res) => {
     })
       .sort({ createdAt: -1 })
       .select(
-        "company interviewType difficulty mode overallScore status completed createdAt duration questionCount resumeBased"
-      );
+        "company interviewType difficulty mode overallScore status completed createdAt duration questionCount resumeBased questions.question"
+      )
+      .lean();
+
+    // Older records have questionCount 0: derive it from the questions, then don't ship them
+    for (const i of interviews) {
+      i.questionCount = i.questionCount || i.questions?.length || 0;
+      delete i.questions;
+    }
 
     return res.status(200).json({
       success: true,

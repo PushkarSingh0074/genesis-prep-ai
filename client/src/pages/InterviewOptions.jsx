@@ -153,7 +153,7 @@ function InterviewOptions() {
           whileHover={{ scale: 1.05, x: -3 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => navigate("/interview-mode")}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/70 backdrop-blur-md border border-slate-700 text-gray-300 hover:text-white hover:border-cyan-500 transition duration-200"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 shadow-lg text-gray-300 hover:text-white hover:border-cyan-500 transition duration-200"
         >
           <FaArrowLeft /> Back
         </motion.button>

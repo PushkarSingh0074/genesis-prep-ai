@@ -222,7 +222,7 @@ function Interview() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-gray-400">Speech</span>
-                    <span className="text-sm text-green-400 font-medium">ElevenLabs</span>
+                    <span className="text-sm text-green-400 font-medium">Browser voice</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-gray-400">Evaluation</span>

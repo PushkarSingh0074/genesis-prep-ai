@@ -76,3 +76,7 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 - Computed from the saved real-Gemini run, no new API calls. Gemini vs owner: mean absolute error 23.4, bias -13.8 (Gemini stricter), within 10 points on 41% of rows, Pearson 0.61, Spearman 0.50.
 - The big gaps are mostly rows I wrote as deliberately wrong or empty answers (#6 "O(n)", #12 "padlock", #18 "no real risks", #28 "I never disagree", #30 "never failed", #14 "restart the server", #4 counter trick) which the owner scored 70-90 and Gemini scored 6-26. On those rows Gemini looks right and the human scores look unreliable (possible misreads). Not conclusive until the owner re-checks them.
 - The one clear over-generous Gemini row is #38 (Gemini 100, owner 70).
+
+## Revised human scores
+
+- The owner can judge behavioral answers only. Technical-row scores were removed (blank = excluded). Weak behavioral rows #28, #30, #34, #36 were also left blank on purpose: copying Gemini's scores into `human_score` would make them agree by construction. Scored rows now: #27, #29, #31, #32, #33, #35 (6 rows). Too few for a verdict; more behavioral rows or an expert for technical rows are needed.

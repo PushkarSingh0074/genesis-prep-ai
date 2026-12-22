@@ -30,15 +30,13 @@ export const signup = async (name = "Test User") => {
 // Fake Gemini: returns whatever `reply` says, and counts calls.
 export const mockGemini = (reply) => {
   const calls = { n: 0, prompts: [], systems: [] };
-  gemini.transport.getModel = (_schema, system) => ({
-    generateContent: async (prompt) => {
-      calls.n++;
-      calls.prompts.push(prompt);
-      calls.systems.push(system);
-      const out = typeof reply === "function" ? reply(prompt) : reply;
-      return { response: { text: () => JSON.stringify(out) } };
-    },
-  });
+  gemini.transport.generate = async ({ prompt, system }) => {
+    calls.n++;
+    calls.prompts.push(prompt);
+    calls.systems.push(system);
+    const out = typeof reply === "function" ? reply(prompt, calls.n) : reply;
+    return typeof out === "string" ? out : JSON.stringify(out);
+  };
   return calls;
 };
 export const goodEval = { score: 80, technical: 80, communication: 70, confidence: 60, problemSolving: 75, feedback: "ok", strengths: ["a"], improvements: ["b"] };

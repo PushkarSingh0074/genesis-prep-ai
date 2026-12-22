@@ -62,128 +62,54 @@ const SCORE_WEIGHTS = { technical: 0.4, problemSolving: 0.25, communication: 0.2
 export const overallScore = (parts) =>
   clampScore(Object.entries(SCORE_WEIGHTS).reduce((sum, [k, w]) => sum + clampScore(parts[k]) * w, 0));
 
-// Tests swap this out so no real Gemini calls are made.
-export const transport = { getModel };
-
 // ============================================
-// Fortified Advanced Exponential Retry Engine
+// One Gemini call path: one retry policy, one total time limit
 // ============================================
-const generateWithRetry = async (targetModel, promptString, executionRetries = 5) => {
-  let lastEncounteredError;
+const MAX_ATTEMPTS = 3; // the most Gemini calls a single request can ever cause
+const TOTAL_MS = 45000; // total time budget for all attempts and waits together
+const RETRY_STATUS = [408, 429, 500, 502, 503, 504];
 
-  for (let currentAttempt = 0; currentAttempt < executionRetries; currentAttempt++) {
-    try {
-      return await targetModel.generateContent(promptString);
-    } catch (apiError) {
-      lastEncounteredError = apiError;
-
-      // Handle throttling (429) or temporary unavailability (503)
-      if (apiError.status === 429 || apiError.status === 503) {
-        let calculatedWaitTime = 3000 * Math.pow(2, currentAttempt); 
-        
-        if (apiError.errorDetails && Array.isArray(apiError.errorDetails)) {
-          for (let elementIndex = 0; elementIndex < apiError.errorDetails.length; elementIndex++) {
-            const currentItem = apiError.errorDetails[elementIndex];
-            if (currentItem && currentItem["@type"] && currentItem["@type"].includes("RetryInfo") && currentItem.retryDelay) {
-              const parsedSeconds = parseInt(currentItem.retryDelay);
-              if (!isNaN(parsedSeconds)) {
-                calculatedWaitTime = (parsedSeconds + 1) * 1000;
-              }
-              break;
-            }
-          }
-        }
-
-        if (process.env.NODE_ENV === "development") {
-          console.log(
-            `Gemini Throttled. Waiting ${(calculatedWaitTime / 1000).toFixed(1)}s. Retry ${currentAttempt + 1}/${executionRetries}...`
-          );
-        }
-
-        await new Promise((completeDelay) => setTimeout(completeDelay, calculatedWaitTime));
-        continue;
-      }
-
-      throw apiError;
-    }
-  }
-
-  throw lastEncounteredError;
+// The only function that talks to Gemini. Tests replace it.
+const defaultGenerate = async ({ system, prompt, schema, signal }) => {
+  const result = await getModel(schema, system).generateContent(prompt, { signal });
+  return result.response.text();
 };
+export const transport = { generate: defaultGenerate };
 
-// ============================================
-// Resilient Gemini Execution Engine
-// ============================================
-const executeWithTimeoutAndRetry = async (
-  targetModel,
-  promptString,
-  maxAttempts = 3
-) => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Retries only temporary failures (rate limit, server error, timeout, bad JSON), with backoff,
+// and never past the total budget.
+export const callJson = async ({ system, prompt, schema }, { attempts = MAX_ATTEMPTS, totalMs = TOTAL_MS } = {}) => {
+  const deadline = Date.now() + totalMs;
   let lastError;
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    let timeoutId;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const left = deadline - Date.now();
+    if (left <= 0) break;
 
+    const timer = new AbortController();
+    const timeout = setTimeout(() => timer.abort(), left);
     try {
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          `🤖 Gemini execution attempt ${attempt}/${maxAttempts}`
-        );
-      }
-
-      const timeoutPromise = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => {
-          reject(
-            new Error(
-              `Gemini request timed out after 60 seconds. Attempt ${attempt}/${maxAttempts}.`
-            )
-          );
-        }, 60000);
-      });
-
-      const result = await Promise.race([
-        generateWithRetry(targetModel, promptString, 3),
-        timeoutPromise,
-      ]);
-
-      clearTimeout(timeoutId);
-
-      return result;
+      const text = await transport.generate({ system, prompt, schema, signal: timer.signal });
+      return JSON.parse(text);
     } catch (error) {
-      clearTimeout(timeoutId);
-
       lastError = error;
-
-      console.error(
-        `⚠️ Gemini attempt ${attempt}/${maxAttempts} failed:`,
-        error.message
-      );
-
-      if (attempt < maxAttempts) {
-        const retryDelay = attempt * 2000;
-
-        if (process.env.NODE_ENV === "development") {
-          console.log(
-            `🔄 Retrying Gemini in ${retryDelay / 1000} seconds...`
-          );
-        }
-
-        await new Promise((resolve) =>
-          setTimeout(resolve, retryDelay)
-        );
-      }
+      const temporary =
+        RETRY_STATUS.includes(error.status) || timer.signal.aborted || error instanceof SyntaxError;
+      console.error(`Gemini attempt ${attempt}/${attempts} failed: ${error.message}`);
+      if (!temporary || attempt === attempts) break;
+      await sleep(Math.min(1000 * 2 ** (attempt - 1) + Math.random() * 300, Math.max(0, deadline - Date.now())));
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
-  console.error(
-    "💥 Gemini failed after all recovery attempts:",
-    lastError?.message
-  );
-
-  throw new Error(
-    "AI analysis is temporarily taking longer than expected. Please retry your answer."
-  );
+  console.error("Gemini failed:", lastError?.message);
+  throw new Error("The AI is busy or slow right now. Please try again in a moment.");
 };
+
+const modelArgs = (schema, system) => ({ schema, system });
 
 // ============================================
 // 1. Generate Interview Questions
@@ -232,7 +158,7 @@ export const generateQuestions = async (
       },
     };
 
-    const modelInstance = transport.getModel(
+    const modelInstance = modelArgs(
       questionSchema,
       `You write software engineering interview questions. ${DATA_RULES}`
     );
@@ -287,8 +213,7 @@ Return ONLY a JSON array of strings.
 `;
     }
 
-    const requestResult = await executeWithTimeoutAndRetry(modelInstance, promptText);
-    const parsedQuestions = JSON.parse(requestResult.response.text());
+    const parsedQuestions = await callJson({ ...modelInstance, prompt: promptText });
 
     if (!Array.isArray(parsedQuestions)) {
       throw new Error("Gemini payload validation failed.");
@@ -358,7 +283,7 @@ export const evaluateAnswer = async (targetQuestion, candidateAnswer) => {
       ]
     };
 
-    const modelInstance = transport.getModel(
+    const modelInstance = modelArgs(
       evaluationSchema,
       `You are a senior software engineering interviewer scoring one interview answer, like a FAANG interviewer. ${DATA_RULES}
 Score each category as an integer from 0 to 100:
@@ -376,8 +301,7 @@ ${untrusted("QUESTION", targetQuestion)}
 Candidate answer:
 ${untrusted("ANSWER", candidateAnswer)}`;
 
-    const requestResult = await executeWithTimeoutAndRetry(modelInstance, promptText);
-    const raw = JSON.parse(requestResult.response.text());
+    const raw = await callJson({ ...modelInstance, prompt: promptText });
     if (!raw || typeof raw !== "object") throw new Error("Gemini returned an invalid evaluation.");
 
     const result = {
@@ -443,7 +367,7 @@ export const analyzeResume = async (rawResumeText) => {
       ],
     };
 
-    const modelInstance = transport.getModel(
+    const modelInstance = modelArgs(
       resumeSchema,
       `You are an expert ATS resume reviewer and senior technical recruiter. Analyze the resume and map it into the JSON schema. If the document is NOT a resume (receipt, hall ticket, invoice, marksheet, certificate, bank statement, ticket, etc.), return the schema with zero scores, experienceLevel 'Fresher', and a summary saying: "Uploaded document is not a resume." ${DATA_RULES}`
     );
@@ -451,8 +375,7 @@ export const analyzeResume = async (rawResumeText) => {
 
     const promptText = `Resume:\n${untrusted("RESUME", safeResumeText)}`;
 
-    const requestResult = await executeWithTimeoutAndRetry(modelInstance, promptText);
-    const parsedResult = JSON.parse(requestResult.response.text());
+    const parsedResult = await callJson({ ...modelInstance, prompt: promptText });
 
     if (parsedResult) {
       // Enforce Dynamic Fallback Array Type Safety

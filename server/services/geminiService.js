@@ -1,40 +1,5 @@
 import crypto from "crypto";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-// ============================================
-// Core Model Configurator
-// ============================================
-const getModel = (schema = null, systemInstruction = null) => {
-  // Conditionally restrict configuration logging signatures to development environments
-  if (process.env.NODE_ENV === "development") {
-    console.log(
-      "Gemini Key Status:",
-      process.env.GEMINI_API_KEY ? "KEY READY" : "NOT FOUND"
-    );
-  }
-
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  
-  // Support declarative dynamic swapping of models via environment overrides
-  const config = {
-    model: process.env.GEMINI_MODEL || "gemini-2.5-flash", 
-  };
-
-  if (process.env.NODE_ENV === "development") {
-    console.log(`Using Gemini model configuration vector: ${config.model}`);
-  }
-
-  if (systemInstruction) config.systemInstruction = systemInstruction;
-
-  if (schema) {
-    config.generationConfig = {
-      responseMimeType: "application/json",
-      responseSchema: schema,
-    };
-  }
-
-  return genAI.getGenerativeModel(config);
-};
+import { GoogleGenAI } from "@google/genai";
 
 // ============================================
 // Untrusted input handling
@@ -69,10 +34,25 @@ const MAX_ATTEMPTS = 3; // the most Gemini calls a single request can ever cause
 const TOTAL_MS = 45000; // total time budget for all attempts and waits together
 const RETRY_STATUS = [408, 429, 500, 502, 503, 504];
 
-// The only function that talks to Gemini. Tests replace it.
+// The only function that talks to Gemini (Google Gen AI SDK, @google/genai). Tests replace it.
+// SDK retries are off (attempts: 1) so callJson below is the only retry policy.
+let client;
 const defaultGenerate = async ({ system, prompt, schema, signal }) => {
-  const result = await getModel(schema, system).generateContent(prompt, { signal });
-  return result.response.text();
+  client ??= new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY,
+    httpOptions: { retryOptions: { attempts: 1 } },
+  });
+  const response = await client.models.generateContent({
+    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    contents: prompt,
+    config: {
+      systemInstruction: system,
+      responseMimeType: "application/json",
+      responseJsonSchema: schema,
+      abortSignal: signal,
+    },
+  });
+  return response.text;
 };
 export const transport = { generate: defaultGenerate };
 

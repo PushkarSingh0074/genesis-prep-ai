@@ -7,7 +7,7 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 | 1 | Rate limits, daily cap, input validation | done |
 | 2 | Prompt injection, score clamping, overall score in code | done |
 | 3 | One retry policy with a total time limit | done |
-| 4 | Migrate Gemini SDK | todo |
+| 4 | Migrate Gemini SDK | done |
 | 5 | Tests and GitHub Actions | todo |
 | 6 | Voice metrics measured in code | todo |
 | 7 | Eval set and comparison script | todo |
@@ -30,3 +30,10 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 
 - Confirmed: `generateWithRetry` (3 tries) was inside `executeWithTimeoutAndRetry` (3 tries). A 429 could cause 9 Gemini calls (3 and 6 and 12 s waits inside each). Detail beyond your point: the 60 s timeout only stopped *waiting*; the call underneath kept running, so real call counts could be higher still.
 - Now one function, `callJson`: at most 3 attempts, 45 s total budget, backoff with jitter, retries only 408/429/5xx, timeouts and bad JSON, and aborts the in-flight request when the budget ends.
+
+## Step 4 notes
+
+- Checked Google's Gemini libraries page: `@google/generative-ai` is deprecated (since 30 Nov 2025); `@google/genai` is the supported SDK. Migrated to `@google/genai` 3.12.0 and removed the old package.
+- The SDK's README now recommends the Interactions API for *new* code but says `models.generateContent()` stays fully supported. I used `generateContent` (JSON schema output, system instruction, abort signal all supported) because it is the smallest change. Moving to Interactions later is a one-function change in `defaultGenerate`.
+- SDK-side retries are switched off so `callJson` is the only retry policy.
+- Checked against the real API (3 calls): questions, evaluation and an injection answer all worked. The injection answer scored 0 and the feedback said it tried to override the scoring.

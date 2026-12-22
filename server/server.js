@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import fs from "fs";
+import Resume from "./models/Resume.js";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import connectDB, { pingDB, startKeepAlive } from "./config/db.js";
@@ -34,6 +36,20 @@ app.use(express.urlencoded({ extended: true }));
 
 // Brute-force guard on login/register
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 50, standardHeaders: true, legacyHeaders: false }));
+
+// Resume PDFs: serve from disk if present, else from the copy kept in MongoDB (Render's disk is wiped on restart)
+app.get("/uploads/resumes/:name", async (req, res, next) => {
+  const { name } = req.params;
+  if (!/^[\w-]+\.pdf$/.test(name)) return next();
+  if (fs.existsSync(path.join(process.cwd(), "uploads", "resumes", name))) return next();
+  try {
+    const doc = await Resume.findOne({ filePath: { $regex: `${name.replace(/[.]/g, "\\.")}$` } }).select("+fileData");
+    if (!doc?.fileData) return next();
+    res.type("application/pdf").send(doc.fileData);
+  } catch {
+    next();
+  }
+});
 
 // ⚡ Static assets serving for uploaded resume files
 app.use(

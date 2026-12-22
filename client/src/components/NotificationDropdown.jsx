@@ -67,7 +67,7 @@ function NotificationDropdown({
           </div>
         ) : (
           notifications.map((item) => {
-            let Icon = FaBell;
+            let Icon;
 
             switch (item.type) {
               case "achievement":

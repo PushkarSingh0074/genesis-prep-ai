@@ -19,6 +19,12 @@ const resumeSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Original PDF bytes, so "View PDF" survives Render's ephemeral disk
+    fileData: {
+      type: Buffer,
+      select: false,
+    },
+
     resumeText: {
       type: String,
       required: true,

@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 function Smile({ state }) {
 
-  let animate = {};
+  let animate;
 
   if (state === "speaking") {
 

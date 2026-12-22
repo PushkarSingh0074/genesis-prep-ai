@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import { toPng } from "html-to-image";
+import { toJpeg } from "html-to-image";
 import toast from "react-hot-toast";
 
 export const generatePDF = async () => {
@@ -18,7 +18,7 @@ export const generatePDF = async () => {
   try {
     // Never leave the "Rendering..." toast spinning forever if the browser can't rasterise the page
     const dataUrl = await Promise.race([
-      toPng(report, { pixelRatio: 2, cacheBust: true, backgroundColor: "#020617" }),
+      toJpeg(report, { quality: 0.9, pixelRatio: 1.5, cacheBust: true, backgroundColor: "#020617" }),
       new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
     ]);
 
@@ -56,7 +56,7 @@ export const generatePDF = async () => {
       // First page
       pdf.addImage(
         dataUrl,
-        "PNG",
+        "JPEG",
         marginX,
         position,
         imgWidth,
@@ -83,7 +83,7 @@ export const generatePDF = async () => {
 
         pdf.addImage(
           dataUrl,
-          "PNG",
+          "JPEG",
           marginX,
           position,
           imgWidth,

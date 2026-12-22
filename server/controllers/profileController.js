@@ -133,6 +133,7 @@ export const uploadResume = async (req, res) => {
       user: req.user._id,
       fileName: req.file.originalname || req.file.filename,
       filePath: req.file.path,
+      fileData: fs.readFileSync(req.file.path),
       resumeText: truncatedResumeText, 
       atsScore: analysisResult.atsScore ?? 70,
       summary: analysisResult.summary ?? "",

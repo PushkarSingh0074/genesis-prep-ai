@@ -129,7 +129,7 @@ function VoiceRecorder({
   };
 
   return (
-    <div className="glass mt-5 rounded-2xl p-5">
+    <div className="glass rounded-2xl p-5">
       {/* Header */}
       <div className="flex justify-between items-center mb-5">
         <h2 className="text-white font-semibold">Your answer</h2>

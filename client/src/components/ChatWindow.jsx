@@ -282,10 +282,10 @@ function ChatWindow({
   }, [messages, aiState]);
 
   return (
-    <div className="flex flex-col h-full rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden min-h-0 relative">
+    <div className="flex flex-col h-full glass rounded-2xl overflow-hidden min-h-0 relative">
       
       {/* Header Container Area */}
-      <div className="border-b border-slate-800 px-6 py-4 flex-shrink-0 bg-slate-900 z-10">
+      <div className="border-b border-slate-800/70 px-4 sm:px-6 py-4 flex-shrink-0 z-10">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className={`w-11 h-11 rounded-full flex items-center justify-center bg-gradient-to-r from-cyan-500 to-sky-400 ${aiState === "speaking" ? "animate-pulse" : ""}`}>
@@ -439,7 +439,7 @@ function ChatWindow({
       </div>
 
       {/* Input / Control Footer Panel */}
-      <div className="border-t border-slate-800 bg-slate-900 flex-shrink-0">
+      <div className="border-t border-slate-800/70 flex-shrink-0">
         <div className="p-4">
           <InputBox sendMessage={sendMessage} disabled={aiState !== "ready"} />
         </div>

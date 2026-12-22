@@ -1,8 +1,8 @@
-import AICore from "../components/AICore/AICore";
+import { Planet } from "../components/Logo";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaCheck } from "react-icons/fa";
 
 function InterviewLoading() {
   const navigate = useNavigate();
@@ -19,12 +19,12 @@ function InterviewLoading() {
   } = state;
 
   const steps = [
-    "Analyzing company interview patterns...",
-    "Loading Gemini AI engine...",
-    "Generating personalized questions...",
-    "Preparing evaluation criteria...",
-    "Optimizing interview flow...",
-    "Initializing AI interviewer...",
+    "Studying how the company interviews...",
+    "Choosing topics for your level...",
+    "Writing your questions...",
+    "Setting up your scoring...",
+    "Ordering questions easy to hard...",
+    "Your interviewer is ready",
   ];
 
   const progressPoints = [8, 22, 43, 67, 89, 100];
@@ -55,59 +55,51 @@ function InterviewLoading() {
     return () => clearTimeout(finish);
   }, [currentStep, cancelLoading, navigate, state]);
 
+  const details = [["Company", company], ["Round", interviewType], ["Difficulty", difficulty], ["Questions", questions], ["Mode", mode === "voice" ? "Voice" : "Text"]];
+
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-8 relative">
-      <div className="absolute top-8 left-8 z-20">
-        <button
-          onClick={() => setShowExitModal(true)}
-          disabled={currentStep === steps.length - 1}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-gray-300 hover:text-white transition ${currentStep === steps.length - 1 ? "opacity-40 cursor-not-allowed" : "hover:border-cyan-500"}`}
-        >
-          <FaArrowLeft /> Cancel Setup
-        </button>
-      </div>
+    <div className="relative flex min-h-screen items-center justify-center px-5 py-20">
+      <button
+        onClick={() => setShowExitModal(true)}
+        disabled={currentStep === steps.length - 1}
+        className={`glass absolute left-4 top-4 z-20 flex items-center gap-2 rounded-xl px-4 py-2 text-sm text-slate-300 transition sm:left-8 sm:top-8 ${currentStep === steps.length - 1 ? "cursor-not-allowed opacity-40" : "hover:text-white"}`}
+      >
+        <FaArrowLeft /> Cancel
+      </button>
 
-      <div className="w-full max-w-7xl grid lg:grid-cols-2 gap-8">
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-10 flex flex-col justify-center items-center">
-          <AICore size={280} state="thinking" />
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="text-4xl font-bold text-white mt-8">Genesis Prep AI</motion.h1>
-
+      <div className="grid w-full max-w-5xl items-center gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="glass flex flex-col items-center rounded-3xl p-8 text-center sm:p-10">
+          <div style={{ animation: "floaty 5s ease-in-out infinite" }}><Planet size={window.innerWidth < 640 ? 240 : 320} /></div>
+          <h1 className="mt-2 text-3xl font-bold text-white sm:text-4xl">Building your <span className="text-shimmer">interview</span></h1>
           <AnimatePresence mode="wait">
-            <motion.p key={steps[currentStep]} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className="text-cyan-400 mt-4 text-lg text-center">{steps[currentStep]}</motion.p>
+            <motion.p key={steps[currentStep]} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="mt-3 h-6 text-cyan-300">{steps[currentStep]}</motion.p>
           </AnimatePresence>
-
-          <div className="w-full mt-10">
-            <div className="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
-              <motion.div animate={{ width: `${progressPoints[currentStep]}%` }} transition={{ duration: 0.7 }} className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" />
+          <div className="mt-8 w-full">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <motion.div animate={{ width: `${progressPoints[currentStep]}%` }} transition={{ duration: 0.7 }} className="h-full rounded-full bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400" />
             </div>
-            <div className="flex justify-between mt-3">
-              <span className="text-gray-500 text-sm">AI Processing</span>
-              <motion.span key={progressPoints[currentStep]} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="text-cyan-400 font-semibold">{progressPoints[currentStep]}%</motion.span>
-            </div>
+            <p className="mt-2 text-right text-sm font-semibold text-cyan-300">{progressPoints[currentStep]}%</p>
           </div>
         </div>
 
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-            <h2 className="text-white text-xl font-semibold mb-6">Interview Details</h2>
-            <div className="space-y-4">
-              <div className="flex justify-between"><span className="text-gray-400">Company</span><span className="text-white font-medium">{company}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Interview Type</span><span className="text-white font-medium">{interviewType}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Difficulty</span><span className="text-white font-medium">{difficulty}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Questions</span><span className="text-white font-medium">{questions}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Mode</span><span className="text-white capitalize font-medium">{mode}</span></div>
+          <div className="glass rounded-3xl p-6">
+            <h2 className="mb-4 text-lg font-semibold text-white">Your interview</h2>
+            <div className="space-y-3">
+              {details.map(([k, v]) => (
+                <div key={k} className="flex justify-between text-sm"><span className="text-slate-400">{k}</span><span className="font-medium text-white">{v}</span></div>
+              ))}
             </div>
           </div>
-
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-            <h2 className="text-white text-xl font-semibold mb-6">AI Status</h2>
-            <div className="space-y-4">
+          <div className="glass rounded-3xl p-6">
+            <h2 className="mb-4 text-lg font-semibold text-white">Progress</h2>
+            <div className="space-y-3">
               {steps.map((step, index) => (
-                <div key={step} className="flex justify-between items-center">
-                  <span className={`text-sm transition-all duration-300 ${index < currentStep ? "text-emerald-400" : index === currentStep ? "text-cyan-400" : "text-gray-500"}`}>{step}</span>
-                  {index < currentStep && <span className="text-emerald-400">●</span>}
-                  {index === currentStep && <motion.span animate={{ scale: [1, 1.35, 1] }} transition={{ repeat: Infinity, duration: 1 }} className="text-cyan-400">●</motion.span>}
-                  {index > currentStep && <span className="text-gray-600">○</span>}
+                <div key={step} className="flex items-center gap-3 text-sm">
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${index < currentStep ? "bg-emerald-400/20 text-emerald-300" : index === currentStep ? "bg-cyan-400/20 text-cyan-300" : "bg-slate-800 text-slate-600"}`}>
+                    {index < currentStep ? <FaCheck /> : index === currentStep ? <motion.span animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 1 }} className="h-2 w-2 rounded-full bg-cyan-300" /> : null}
+                  </span>
+                  <span className={index <= currentStep ? "text-slate-200" : "text-slate-600"}>{step}</span>
                 </div>
               ))}
             </div>
@@ -118,7 +110,7 @@ function InterviewLoading() {
       <AnimatePresence>
         {showExitModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 15 }} className="w-[420px] rounded-3xl border border-slate-700 bg-slate-900 p-8">
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 15 }} className="w-[92vw] max-w-[420px] glass rounded-3xl p-8">
               <h2 className="text-2xl font-bold text-white">Cancel Interview Setup?</h2>
               <p className="text-gray-400 mt-4 leading-7">Your configuration settings will be discarded.</p>
               <div className="flex justify-end gap-4 mt-8">

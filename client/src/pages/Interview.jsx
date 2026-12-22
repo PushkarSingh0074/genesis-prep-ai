@@ -6,6 +6,7 @@ import axios from "axios";
 
 import VoiceRecorder from "../components/VoiceRecorder";
 import ChatWindow from "../components/ChatWindow";
+import { LogoMark } from "../components/Logo";
 
 function Interview() {
   const location = useLocation();
@@ -121,22 +122,25 @@ function Interview() {
 
   
   return (
-    <div className="min-h-screen bg-slate-950 overflow-hidden">
-      <div className="mx-auto max-w-[1800px] p-6 h-screen flex flex-col justify-between">
+    <div className="min-h-screen overflow-hidden">
+      <div className="mx-auto max-w-[1800px] p-4 sm:p-6 h-screen flex flex-col justify-between">
         
         {/* ================= HEADER ================= */}
         <div className="flex justify-between items-center mb-5 flex-shrink-0">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white">
-              {company} {interviewType} Interview
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {difficulty} · {questionCount} questions · {mode === "voice" ? "Voice" : "Text"}
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <LogoMark size={44} />
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                {company} {interviewType} Interview
+              </h1>
+              <p className="mt-0.5 text-sm text-slate-500">
+                {difficulty} · {questionCount} questions · {mode === "voice" ? "Voice" : "Text"}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-5">
-            <span className="font-mono text-lg text-slate-300" title="Elapsed time">{formatTime()}</span>
+            <span className="glass rounded-full px-4 py-1.5 font-mono text-base text-cyan-200" title="Elapsed time">{formatTime()}</span>
             <button
               onClick={() => setShowExitModal(true)}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-slate-400 hover:bg-slate-900 hover:text-white transition text-sm font-medium"
@@ -151,7 +155,7 @@ function Interview() {
         <div className={`flex-1 min-h-0 grid grid-cols-1 gap-6 h-0 ${mode === "voice" ? "lg:grid-cols-[320px_1fr]" : "max-w-4xl w-full mx-auto"}`}>
           {/* Voice controls only when answering by voice */}
           {mode === "voice" && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 overflow-y-auto min-h-0">
+            <div className="overflow-y-auto min-h-0">
               <VoiceRecorder onTranscript={handleVoiceTranscript} isAnalyzing={isAnalyzing} />
             </div>
           )}
@@ -179,7 +183,7 @@ function Interview() {
       <AnimatePresence>
         {showExitModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 15 }} transition={{ duration: 0.2, ease: "easeOut" }} className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
+            <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 15 }} transition={{ duration: 0.2, ease: "easeOut" }} className="w-full max-w-md glass rounded-3xl p-8">
               <h2 className="text-2xl font-bold text-white">Exit Interview?</h2>
               <p className="text-gray-400 mt-3 leading-relaxed text-sm">Your interview progress will be lost. Are you sure you want to exit?</p>
               <div className="flex justify-end gap-3 mt-8">

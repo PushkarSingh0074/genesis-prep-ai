@@ -120,7 +120,7 @@ function MessageBubble({
           ${
             isUser
               ? "bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-br-md shadow-lg shadow-blue-500/20"
-              : "bg-slate-800 border border-slate-700 text-white rounded-bl-md hover:border-cyan-500/40"
+              : "bg-slate-800/70 border border-slate-700/70 text-white rounded-bl-md hover:border-cyan-500/40"
           }
         `}
       >

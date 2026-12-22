@@ -51,7 +51,7 @@ function InputBox({ sendMessage, disabled = false }) {
   const currentWordCount = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0;
 
   return (
-    <div className="rounded-2xl border border-slate-700 bg-slate-900 p-3">
+    <div className="rounded-2xl border border-slate-700/70 bg-slate-950/40 p-3">
       <div className="flex items-end gap-3">
         {/* Text Area */}
         <div className="flex-1">

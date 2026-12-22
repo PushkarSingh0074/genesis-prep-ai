@@ -1,0 +1,21 @@
+# Engineering progress
+
+Work through the 8-step hardening list. One commit per step. Nothing is deployed without asking first.
+
+| # | Step | Status |
+|---|------|--------|
+| 1 | Rate limits, daily cap, input validation | done |
+| 2 | Prompt injection, score clamping, overall score in code | todo |
+| 3 | One retry policy with a total time limit | todo |
+| 4 | Migrate Gemini SDK | todo |
+| 5 | Tests and GitHub Actions | todo |
+| 6 | Voice metrics measured in code | todo |
+| 7 | Eval set and comparison script | todo |
+| 8 | README fixes | todo |
+
+## Findings from reading the code first
+
+- Confirmed: only `/api/auth` had a rate limit. Interview create/answer and resume upload had none.
+- Correction: the real resume upload is `/api/profile/upload-resume`. `/api/resume/upload` is an older route nothing calls (it also fails: `filePath` is required). Both are limited now.
+- Found while reading: the upload controller deleted the user's old resume *before* Gemini analysed the new one, so a Gemini failure lost the old resume. Fixed in step 1.
+- Found: a resume round used `resumeText` sent by the browser. It now uses the resume saved on the server.

@@ -33,6 +33,9 @@ const getModel = (schema = null) => {
   return genAI.getGenerativeModel(config);
 };
 
+// Tests swap this out so no real Gemini calls are made.
+export const transport = { getModel };
+
 // ============================================
 // Fortified Advanced Exponential Retry Engine
 // ============================================
@@ -175,6 +178,9 @@ const DIFFICULTY_GUIDE = {
   Medium: "Medium: 2-4 years experience. Applied problems, trade-offs, some edge cases.",
   Hard: "Hard: senior level. Deep trade-offs, scale, failure modes, ambiguous requirements, follow-up depth.",
 };
+export const COMPANIES = Object.keys(COMPANY_STYLE);
+export const INTERVIEW_TYPES = Object.keys(TYPE_GUIDE);
+export const DIFFICULTIES = Object.keys(DIFFICULTY_GUIDE);
 const guidance = (company, type, difficulty) => `
 Company style: ${COMPANY_STYLE[company] || company}
 Round type: ${TYPE_GUIDE[type] || type}
@@ -197,7 +203,7 @@ export const generateQuestions = async (
       },
     };
 
-    const modelInstance = getModel(questionSchema);
+    const modelInstance = transport.getModel(questionSchema);
 
     // Strict slice boundaries protecting tokens from overflow leaks
     const safeResumeText = resumeText ? String(resumeText).slice(0, 12000) : "";
@@ -321,7 +327,7 @@ export const evaluateAnswer = async (targetQuestion, candidateAnswer) => {
       ]
     };
 
-    const modelInstance = getModel(evaluationSchema);
+    const modelInstance = transport.getModel(evaluationSchema);
 
     const promptText = `
 You are a senior software engineering interviewer.
@@ -432,7 +438,7 @@ export const analyzeResume = async (rawResumeText) => {
       ],
     };
 
-    const modelInstance = getModel(resumeSchema);
+    const modelInstance = transport.getModel(resumeSchema);
     const safeResumeText = rawResumeText ? String(rawResumeText).slice(0, 12000) : "";
 
     const promptText = `

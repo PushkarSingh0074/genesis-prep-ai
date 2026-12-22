@@ -5,6 +5,8 @@ import User from "../models/User.js";
 import Resume from "../models/Resume.js";
 import { analyzeResume } from "../services/geminiService.js";
 
+const MAX_PDF_PAGES = 15; // a resume is 1-3 pages; stops a huge PDF tying up the server
+
 // ========================================
 // Helper: Securely Extract text using pdfjs-dist (Node Build)
 // ========================================
@@ -14,7 +16,7 @@ const extractTextFromPdf = async (filePath) => {
     const pdf = await pdfjs.getDocument({ data }).promise;
     let fullText = "";
 
-    for (let i = 1; i <= pdf.numPages; i++) {
+    for (let i = 1; i <= Math.min(pdf.numPages, MAX_PDF_PAGES); i++) {
       const page = await pdf.getPage(i);
       const textContent = await page.getTextContent();
       
@@ -88,6 +90,16 @@ export const uploadResume = async (req, res) => {
       });
     }
 
+    // The mimetype comes from the client; check the file really is a PDF.
+    const head = Buffer.alloc(5);
+    const fd = fs.openSync(req.file.path, "r");
+    fs.readSync(fd, head, 0, 5, 0);
+    fs.closeSync(fd);
+    if (head.toString() !== "%PDF-") {
+      fs.unlinkSync(req.file.path);
+      return res.status(400).json({ success: false, message: "That file is not a valid PDF." });
+    }
+
     const rawExtractedText = await extractTextFromPdf(req.file.path);
     
     const normalizedResumeText = (rawExtractedText || "")
@@ -107,20 +119,7 @@ export const uploadResume = async (req, res) => {
 
     const truncatedResumeText = normalizedResumeText.slice(0, 12000);
 
-    // ⚡ Automatic Bloat Prevention: Find and flush existing active resume asset data first
     const existingUser = await User.findById(req.user._id).populate("resume");
-    if (existingUser && existingUser.resume) {
-      try {
-        // Unlink old physical file asset from storage disk array
-        if (existingUser.resume.filePath && fs.existsSync(existingUser.resume.filePath)) {
-          fs.unlinkSync(existingUser.resume.filePath);
-        }
-        // Remove old document record entry from collections
-        await Resume.findByIdAndDelete(existingUser.resume._id);
-      } catch (cleanupError) {
-        console.error("⚠️ Background legacy file cleanup exception:", cleanupError.message);
-      }
-    }
 
     console.log(`Routing ${truncatedResumeText.length} characters directly to Gemini...`);
     const analysisResult = await analyzeResume(truncatedResumeText);
@@ -157,6 +156,20 @@ export const uploadResume = async (req, res) => {
     )
     .select("-password")
     .populate("resume");
+
+    // Remove the previous resume only now that the new one is saved (a failed analysis must not lose it)
+    if (existingUser && existingUser.resume) {
+      try {
+        // Unlink old physical file asset from storage disk array
+        if (existingUser.resume.filePath && fs.existsSync(existingUser.resume.filePath)) {
+          fs.unlinkSync(existingUser.resume.filePath);
+        }
+        // Remove old document record entry from collections
+        await Resume.findByIdAndDelete(existingUser.resume._id);
+      } catch (cleanupError) {
+        console.error("⚠️ Background legacy file cleanup exception:", cleanupError.message);
+      }
+    }
 
     let userObj = updatedUser.toObject();
     let resumeObj = newResume.toObject();

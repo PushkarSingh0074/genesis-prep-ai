@@ -2,6 +2,7 @@ import express from "express";
 import upload from "../middleware/uploadResume.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
+import { limit } from "../middleware/limits.js";
 
 import {
   uploadResume,
@@ -18,6 +19,7 @@ const router = express.Router();
 router.post(
   "/upload",
   authMiddleware,
+  ...limit("resume"),
   upload.single("resume"),
   uploadResume
 );

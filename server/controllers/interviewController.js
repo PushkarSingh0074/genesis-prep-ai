@@ -2,35 +2,48 @@ import Interview from "../models/Interview.js";
 import Notification from "../models/Notification.js";
 // ⚡ Step 1: Import User model
 import User from "../models/User.js";
+import Resume from "../models/Resume.js";
+import mongoose from "mongoose";
 
 import {
   generateQuestions,
   evaluateAnswer,
+  COMPANIES,
+  INTERVIEW_TYPES,
+  DIFFICULTIES,
 } from "../services/geminiService.js";
+
+const MAX_ANSWER_CHARS = 6000; // ~1000 words: a long spoken answer is about 300
+const MAX_DURATION_SECONDS = 4 * 60 * 60;
 
 // ============================================
 // 1. Generate Interview Questions
 // ============================================
 export const createInterview = async (req, res) => {
   try {
-    const {
-      company,
-      interviewType,
-      difficulty,
-      questionCount,
-      mode,
-      resumeBased,
-      resumeText,
-    } = req.body;
+    const { company, interviewType, difficulty, questionCount, mode } = req.body;
 
     const count = Number(questionCount);
-    if (!company || !interviewType || !difficulty || !["voice", "text"].includes(mode) || !Number.isInteger(count) || count < 1 || count > 20) {
+    if (
+      !COMPANIES.includes(company) ||
+      !INTERVIEW_TYPES.includes(interviewType) ||
+      !DIFFICULTIES.includes(difficulty) ||
+      !["voice", "text"].includes(mode) ||
+      !Number.isInteger(count) || count < 1 || count > 20
+    ) {
       return res.status(400).json({ success: false, message: "Invalid interview settings." });
     }
 
-    // Resume text comes from the client; fall back to the user's saved resume so it can't be skipped.
-    const useResume = Boolean(resumeBased);
-    const resume = useResume ? String(resumeText || "") : "";
+    // Resume rounds use the resume saved on the server, never text sent by the client.
+    const useResume = interviewType === "Resume Based";
+    let resume = "";
+    if (useResume) {
+      const saved = await Resume.findOne({ user: req.user._id }).sort({ uploadedAt: -1 });
+      if (!saved?.resumeText?.trim()) {
+        return res.status(400).json({ success: false, message: "Upload your resume first." });
+      }
+      resume = saved.resumeText;
+    }
 
     const questions = await generateQuestions(
       company,
@@ -38,7 +51,7 @@ export const createInterview = async (req, res) => {
       difficulty,
       count,
       resume,
-      useResume && Boolean(resume.trim())
+      useResume
     );
 
     const interview = await Interview.create({
@@ -83,6 +96,12 @@ export const submitAnswer = async (req, res) => {
 
     if (typeof answer !== "string" || !answer.trim()) {
       return res.status(400).json({ success: false, message: "Answer cannot be empty." });
+    }
+    if (answer.length > MAX_ANSWER_CHARS) {
+      return res.status(400).json({ success: false, message: `Answer is too long (max ${MAX_ANSWER_CHARS} characters).` });
+    }
+    if (!mongoose.isValidObjectId(interviewId) || !Number.isInteger(questionIndex) || questionIndex < 0) {
+      return res.status(400).json({ success: false, message: "Invalid interview or question." });
     }
 
     // Scope to the logged-in user: otherwise anyone could answer (and score) someone else's interview.
@@ -172,11 +191,9 @@ export const submitAnswer = async (req, res) => {
       interview.completed = true;
       interview.status = "completed";
       
-      if (typeof duration === "number") {
-        interview.duration = duration;
-      } else {
-        interview.duration = 0; 
-      }
+      interview.duration = Number.isFinite(duration)
+        ? Math.min(Math.max(duration, 0), MAX_DURATION_SECONDS)
+        : 0;
 
       interview.strengths = [
         ...new Set(

@@ -1,5 +1,6 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
+import { limit } from "../middleware/limits.js";
 import uploadResumeMiddleware from "../middleware/uploadResume.js";
 import {
   getProfile,
@@ -12,7 +13,7 @@ import {
 const router = express.Router();
 
 router.get("/", authMiddleware, getProfile);
-router.post("/upload-resume", authMiddleware, uploadResumeMiddleware.single("resume"), uploadResume);
+router.post("/upload-resume", authMiddleware, ...limit("resume"), uploadResumeMiddleware.single("resume"), uploadResume);
 
 // Dynamic profile sync patches & history retrieval vectors
 router.patch("/update", authMiddleware, updateProfile);

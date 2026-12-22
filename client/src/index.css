@@ -22,3 +22,46 @@ button, a { transition: transform .15s ease, box-shadow .2s ease, opacity .2s ea
 /* PDF export: fixed width, expanded lists, no buttons */
 .pdf-mode [data-pdf-hide] { display: none !important; }
 .pdf-mode .overflow-y-auto { max-height: none !important; overflow: visible !important; }
+
+/* ===== Starry dark theme ===== */
+@keyframes twinkle { 0%,100% { opacity: .12; transform: scale(1); } 50% { opacity: 1; transform: scale(1.7); } }
+@keyframes shoot {
+  0% { transform: translate3d(0,0,0) rotate(-35deg); opacity: 0; }
+  4% { opacity: 1; }
+  22% { transform: translate3d(-620px,430px,0) rotate(-35deg); opacity: 0; }
+  100% { transform: translate3d(-620px,430px,0) rotate(-35deg); opacity: 0; }
+}
+@keyframes blink { 0%,100% { opacity: .1; } 50% { opacity: .5; } }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes shimmer { to { background-position: 200% center; } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-20px) scale(1.12); } }
+
+.star { position: absolute; border-radius: 9999px; background: #fff; animation: twinkle var(--d,4s) ease-in-out var(--delay,0s) infinite; }
+.shooting-star { position: absolute; width: 130px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, #fff, rgba(34,211,238,.6), transparent);
+  animation: shoot var(--d,11s) linear var(--delay,0s) infinite; }
+.text-shimmer { background: linear-gradient(90deg,#fff,#67e8f9,#a78bfa,#67e8f9,#fff); background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
+
+/* Faint twinkling stars over every page (non-interactive) */
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+body::before {
+  background-image:
+    radial-gradient(1px 1px at 40px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 190px 130px, #a5f3fc, transparent),
+    radial-gradient(1.5px 1.5px at 310px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 120px 270px, #c4b5fd, transparent),
+    radial-gradient(1px 1px at 380px 230px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 250px 340px, #a5f3fc, transparent);
+  background-size: 430px 400px; animation: blink 7s ease-in-out infinite;
+}
+body::after {
+  background-image:
+    radial-gradient(1px 1px at 90px 90px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 260px 200px, #fff, transparent),
+    radial-gradient(1px 1px at 330px 330px, #67e8f9, transparent),
+    radial-gradient(1px 1px at 30px 310px, #fff, transparent);
+  background-size: 360px 380px; background-position: 80px 40px; animation: blink 11s ease-in-out 3s infinite;
+}
+@media (prefers-reduced-motion: reduce) { body::before, body::after, .star, .shooting-star, .text-shimmer { animation: none !important; } }

@@ -155,6 +155,7 @@ function Results() {
           </div>
 
           <button
+            data-pdf-hide
             onClick={() => navigate("/dashboard")} 
             className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition font-medium text-sm"
           >
@@ -417,6 +418,7 @@ function Results() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
           className="mt-10"
+          data-pdf-hide
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <motion.button

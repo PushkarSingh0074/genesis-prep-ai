@@ -18,3 +18,7 @@ button, a { transition: transform .15s ease, box-shadow .2s ease, opacity .2s ea
 
 .animate-fadeIn { animation: fadeIn .25s ease-out both; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* PDF export: fixed width, expanded lists, no buttons */
+.pdf-mode [data-pdf-hide] { display: none !important; }
+.pdf-mode .overflow-y-auto { max-height: none !important; overflow: visible !important; }

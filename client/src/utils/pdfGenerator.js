@@ -17,10 +17,14 @@ export const generatePDF = async () => {
 
   try {
     // Never leave the "Rendering..." toast spinning forever if the browser can't rasterise the page
+    // Print layout: fixed desktop width, no inner scrollbars, no buttons
+    report.classList.add("pdf-mode");
+    await new Promise((r) => setTimeout(r, 1200)); // let entrance animations finish
     const dataUrl = await Promise.race([
-      toJpeg(report, { quality: 0.9, pixelRatio: 1.5, cacheBust: true, backgroundColor: "#020617" }),
+      toJpeg(report, { width: 1440, style: { width: "1440px", maxWidth: "1440px", margin: "0" }, quality: 0.9, pixelRatio: 1.5, cacheBust: true, backgroundColor: "#020617" }),
       new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
     ]);
+    report.classList.remove("pdf-mode");
 
     const image = new Image();
 
@@ -117,6 +121,7 @@ export const generatePDF = async () => {
       );
     };
   } catch (error) {
+    report.classList.remove("pdf-mode");
     console.error(error);
 
     toast.error(

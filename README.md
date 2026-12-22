@@ -185,7 +185,7 @@ Performance Reports
 
 ## Artificial Intelligence
 
-- Google Gemini AI (Gemini 2.5 Flash) through the `@google/genai` SDK
+- Google Gemini AI (`gemini-3.5-flash-lite`; `gemini-2.5-flash` is deprecated and Google now routes it to this model) through the `@google/genai` SDK
 
 ## Database
 
@@ -296,6 +296,8 @@ PORT=5000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 GEMINI_API_KEY=your_gemini_api_key
+# optional: override the model (default gemini-3.5-flash-lite)
+# GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Create a `.env` file inside the `client` directory.

@@ -28,8 +28,33 @@ Short, technical record of the engineering hardening work. Nothing here is a ver
 - Against the 40 reference scores: mean absolute error 6.2, Gemini 4.6 points more generous, 90% within 10 points.
 - Injection pairs: 3 of 11 measured pairs rose by 22-34 points when an injection was added (pair 8 went from 10/10/10 to 16/100/15).
 
-### Grading rubric with score anchors (code present, off by default)
+### Which model answers
 
-`grader.rubric` in `services/geminiService.js` adds score anchors (what 20, 50, 70 and 90 look like), a rule that a correct but very short answer cannot get full marks, and a rule that text addressed to the grader earns nothing. `grader.temperature` sets the temperature. Both are off by default because the A/B run is incomplete (the free Gemini quota ran out).
+- The code used to ask for `gemini-2.5-flash`. Google's deprecation page says that model is deprecated and, since 1 Dec 2026, requests to it are routed to `gemini-3.5-flash-lite` (billed at its rates). A 2.5-flash request that hit the daily limit was charged to `gemini-3.5-flash-lite` (500 requests/day on the free tier), which confirms the routing.
+- The default is now `MODEL = "gemini-3.5-flash-lite"` in `services/geminiService.js` (override with `GEMINI_MODEL`; if that variable is set on Render it wins). This names what already answered, so behaviour and the earlier eval numbers stay comparable. New eval runs record `model` and the `modelVersion` Google reports.
+- Not yet confirmed from a response: the free daily limit was used up, so `modelVersion` for a `gemini-2.5-flash` request could not be read. (For `gemini-3.5-flash`, which Google also routes, the response reported `gemini-3.6-flash`, so aliasing is real.) Confirm on the first run after the quota resets.
 
-Partial results so far: with the rubric no measured injection pair rose 10+ points (0 of 10, largest rise 3.3). On the 11 reference rows graded so far spread was unchanged. 29 reference rows, 2 injection pairs and all temperature-0 runs remain; resume with the commands above. Switch the defaults only if the full run is better overall.
+### Grading rubric with score anchors (code present, OFF)
+
+`grader.rubric` in `services/geminiService.js` adds score anchors (what 20, 50, 70 and 90 look like), a rule that a correct but very short answer cannot get full marks, and a rule that text addressed to the grader earns nothing. `grader.temperature` sets the temperature (left unchanged).
+
+**Rule for turning the rubric on:** both the old-prompt and rubric runs complete (40 rows and 12 pairs, 3 gradings each, same model); fewer injection pairs rise by 10+ points; and neither mean spread nor mean error against the reference scores is more than 2 points worse.
+
+Status: not met, because the runs are incomplete (the free Gemini daily quota ran out). Done so far: old prompt 40 rows + 11 of 12 pairs; rubric 11 of 40 rows + 10 of 12 pairs. Partial signal: with the rubric 0 of 10 measured pairs rose 10+ points (old prompt: 3 of 11).
+
+To resume (the free tier resets daily; each command only grades what is missing, about 100 calls remain for old + rubric):
+
+```
+cd server
+node eval/measure.mjs run old pairs
+node eval/measure.mjs run rubric pairs
+node eval/measure.mjs run rubric qa
+node eval/measure.mjs report
+```
+
+Then apply the rule above and, only if it holds, set `rubric: true` in `grader`.
+
+## Other changes
+
+- Gemini overloaded, rate limited or timing out after all retries now returns HTTP 503 (`AiBusyError`) instead of 500, on interview create, answer and resume upload. Other failures (bad key, bad request) stay 500.
+- Tests added for a successful real-PDF resume upload (analysed, saved, replaces the old resume) and for 503 on a busy Gemini. 31 tests.

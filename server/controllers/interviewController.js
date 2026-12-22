@@ -76,7 +76,7 @@ export const createInterview = async (req, res) => {
 
   } catch (error) {
     console.error("💥 Error inside createInterview Controller:", error.message);
-    return res.status(500).json({
+    return res.status(error.status === 503 ? 503 : 500).json({
       success: false,
       message: error.message || "Question generation failed internally.",
     });
@@ -325,7 +325,7 @@ export const submitAnswer = async (req, res) => {
       return res.status(409).json({ success: false, message: "That answer was already submitted." });
     }
     console.error("💥 Error inside submitAnswer Controller:", error.message);
-    return res.status(500).json({
+    return res.status(error.status === 503 ? 503 : 500).json({
       success: false,
       message: error.message || "Answer evaluation failed internally.",
     });

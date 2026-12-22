@@ -194,7 +194,7 @@ export const uploadResume = async (req, res) => {
     if (req.file?.path && fs.existsSync(req.file.path)) {
       fs.unlinkSync(req.file.path);
     }
-    return res.status(500).json({
+    return res.status(error.status === 503 ? 503 : 500).json({
       success: false,
       message: error.message || "Internal server error saving attached profile resume document.",
     });

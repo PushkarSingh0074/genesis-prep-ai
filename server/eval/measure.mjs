@@ -11,7 +11,7 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { evaluateAnswer, grader, transport } from "../services/geminiService.js";
+import { evaluateAnswer, grader, transport, MODEL } from "../services/geminiService.js";
 import { parseCsv, mean, stdev, agreement, stability } from "./stats.js";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +38,7 @@ const RUNS = 3;
 if (cmd === "run") {
   if (!VARIANTS[variant] || !["qa", "pairs"].includes(set)) throw new Error("usage: run <old|t0|rubric|rubric_t0> <qa|pairs>");
   Object.assign(grader, VARIANTS[variant]);
-  const data = load(variant, set) ?? { variant, set, runs: RUNS, model: process.env.GEMINI_MODEL || "gemini-2.5-flash", items: {} };
+  const data = load(variant, set) ?? { variant, set, runs: RUNS, model: MODEL, modelVersions: [], items: {} };
   let lastStatus, lastMsg = "", quotaFails = 0, calls = 0;
   const real = transport.generate;
   transport.generate = async (a) => { calls++; try { return await real(a); } catch (e) { lastStatus = e.status; lastMsg = String(e.message); throw e; } };
@@ -48,6 +48,8 @@ if (cmd === "run") {
     while (data.items[key].length < RUNS) {
       try {
         data.items[key].push((await evaluateAnswer(q, a)).score);
+        const mv = transport.lastModelVersion; // which model really answered
+        if (mv && !(data.modelVersions ??= []).includes(mv)) data.modelVersions.push(mv);
         quotaFails = 0;
       } catch {
         if (lastStatus === 429) {

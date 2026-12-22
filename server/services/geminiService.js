@@ -36,6 +36,10 @@ const RETRY_STATUS = [408, 429, 500, 502, 503, 504];
 
 // The only function that talks to Gemini (Google Gen AI SDK, @google/genai). Tests replace it.
 // SDK retries are off (attempts: 1) so callJson below is the only retry policy.
+// gemini-2.5-flash is deprecated: since 1 Dec 2026 Google routes it to gemini-3.5-flash-lite anyway.
+// Naming the model that really answers keeps behaviour the same. GEMINI_MODEL overrides it.
+export const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
 let client;
 const defaultGenerate = async ({ system, prompt, schema, signal, temperature }) => {
   client ??= new GoogleGenAI({
@@ -43,7 +47,7 @@ const defaultGenerate = async ({ system, prompt, schema, signal, temperature }) 
     httpOptions: { retryOptions: { attempts: 1 } },
   });
   const response = await client.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    model: MODEL,
     contents: prompt,
     config: {
       systemInstruction: system,
@@ -53,9 +57,15 @@ const defaultGenerate = async ({ system, prompt, schema, signal, temperature }) 
       ...(temperature !== undefined && { temperature }),
     },
   });
+  transport.lastModelVersion = response.modelVersion;
   return response.text;
 };
 export const transport = { generate: defaultGenerate };
+
+// Thrown when Gemini is overloaded, rate limited or too slow after all retries. Controllers answer 503.
+export class AiBusyError extends Error {
+  status = 503;
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -63,7 +73,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // and never past the total budget.
 export const callJson = async ({ system, prompt, schema, temperature }, { attempts = MAX_ATTEMPTS, totalMs = TOTAL_MS } = {}) => {
   const deadline = Date.now() + totalMs;
-  let lastError;
+  let lastError, lastTemporary = true;
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const left = deadline - Date.now();
@@ -79,6 +89,7 @@ export const callJson = async ({ system, prompt, schema, temperature }, { attemp
       const temporary =
         RETRY_STATUS.includes(error.status) || timer.signal.aborted || error instanceof SyntaxError;
       console.error(`Gemini attempt ${attempt}/${attempts} failed: ${error.message}`);
+      lastTemporary = temporary;
       if (!temporary || attempt === attempts) break;
       await sleep(Math.min(1000 * 2 ** (attempt - 1) + Math.random() * 300, Math.max(0, deadline - Date.now())));
     } finally {
@@ -87,7 +98,9 @@ export const callJson = async ({ system, prompt, schema, temperature }, { attemp
   }
 
   console.error("Gemini failed:", lastError?.message);
-  throw new Error("The AI is busy or slow right now. Please try again in a moment.");
+  const message = "The AI is busy or slow right now. Please try again in a moment.";
+  // 503 only for temporary trouble (overload, rate limit, timeout); a bad key or bad request stays a 500
+  throw lastTemporary ? new AiBusyError(message) : new Error(message);
 };
 
 const modelArgs = (schema, system) => ({ schema, system });
@@ -230,7 +243,7 @@ Return ONLY a JSON array of strings.
     return parsedQuestions.map((q) => q.trim().slice(0, 600));
   } catch (errorContext) {
     console.error("Gemini Question Core Processing Failure:", errorContext.message);
-    throw new Error(errorContext.message || "Question Generation Failed");
+    throw errorContext instanceof AiBusyError ? errorContext : new Error(errorContext.message || "Question Generation Failed");
   }
 };
 
@@ -315,7 +328,7 @@ ${untrusted("ANSWER", candidateAnswer)}`;
     return result;
   } catch (errorContext) {
     console.error("Gemini Evaluation Processing Failure:", errorContext.message);
-    throw new Error(errorContext.message || "Evaluation Failed");
+    throw errorContext instanceof AiBusyError ? errorContext : new Error(errorContext.message || "Evaluation Failed");
   }
 };
 
@@ -403,6 +416,6 @@ export const analyzeResume = async (rawResumeText) => {
     return parsedResult;
   } catch (errorContext) {
     console.error("Gemini Resume Analysis Failure:", errorContext.message);
-    throw new Error(errorContext.message || "Resume Analysis Failed");
+    throw errorContext instanceof AiBusyError ? errorContext : new Error(errorContext.message || "Resume Analysis Failed");
   }
 };

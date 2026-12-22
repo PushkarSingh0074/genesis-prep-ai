@@ -62,3 +62,11 @@ test("resume round needs a saved resume on the server", async () => {
   assert.equal(res.status, 400);
   assert.match(res.body.message, /resume/i);
 });
+
+test("Gemini overloaded after all retries answers 503, not 500", async () => {
+  const u = await signup();
+  mockGemini(() => { throw Object.assign(new Error("overloaded"), { status: 503 }); });
+  const res = await create(u);
+  assert.equal(res.status, 503);
+  assert.match(res.body.message, /busy/);
+});

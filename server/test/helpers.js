@@ -29,11 +29,12 @@ export const signup = async (name = "Test User") => {
 
 // Fake Gemini: returns whatever `reply` says, and counts calls.
 export const mockGemini = (reply) => {
-  const calls = { n: 0, prompts: [] };
-  gemini.transport.getModel = () => ({
+  const calls = { n: 0, prompts: [], systems: [] };
+  gemini.transport.getModel = (_schema, system) => ({
     generateContent: async (prompt) => {
       calls.n++;
       calls.prompts.push(prompt);
+      calls.systems.push(system);
       const out = typeof reply === "function" ? reply(prompt) : reply;
       return { response: { text: () => JSON.stringify(out) } };
     },

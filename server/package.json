@@ -19,6 +19,7 @@
   "author": "Pushkar Singh",
   "license": "ISC",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@google/generative-ai": "^0.24.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",

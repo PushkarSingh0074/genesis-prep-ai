@@ -97,3 +97,15 @@ test("streaks: first, same day, next day, after a gap", async () => {
   const user = await User.findById(u.id);
   assert.equal(user.interviewsCompleted, 4);
 });
+
+test("two simultaneous final answers update the user's stats only once", async () => {
+  const u = await signup();
+  mockGemini(questions(1));
+  const iv = await create(u, 1);
+  mockGemini(goodEval);
+  const [a, b] = await Promise.all([answer(u, iv._id, 0), answer(u, iv._id, 0)]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+  const user = await User.findById(u.id);
+  assert.equal(user.interviewsCompleted, 1);
+  assert.equal(user.currentStreak, 1);
+});

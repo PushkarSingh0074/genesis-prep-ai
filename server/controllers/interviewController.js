@@ -154,6 +154,16 @@ export const submitAnswer = async (req, res) => {
     );
 
     if (completed) {
+      // Only one request may finish the interview, otherwise two simultaneous final answers
+      // would both update the user's stats and streak.
+      const claim = await Interview.updateOne(
+        { _id: interview._id, completed: { $ne: true } },
+        { $set: { completed: true, status: "completed" } }
+      );
+      if (claim.modifiedCount === 0) {
+        return res.status(409).json({ success: false, message: "Interview already completed." });
+      }
+
       // 2. Replaced: Cumulative score reductions and global averages assignment logic
       const totalScore = interview.questions.reduce(
         (sum, q) => sum + (q.score || 0),
@@ -310,6 +320,10 @@ export const submitAnswer = async (req, res) => {
     });
 
   } catch (error) {
+    // Two requests saved the same interview at once; the other one won.
+    if (error.name === "VersionError") {
+      return res.status(409).json({ success: false, message: "That answer was already submitted." });
+    }
     console.error("💥 Error inside submitAnswer Controller:", error.message);
     return res.status(500).json({
       success: false,

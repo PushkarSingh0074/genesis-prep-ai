@@ -98,11 +98,11 @@ function Achievements() {
     <div className="flex h-screen bg-slate-950">
       <Sidebar />
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden max-md:pb-16">
         <Topbar />
 
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-6xl space-y-8 p-8">
+          <div className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-8">
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>

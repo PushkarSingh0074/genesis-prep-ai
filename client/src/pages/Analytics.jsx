@@ -89,7 +89,7 @@ function Analytics() {
         <Sidebar />
         <div className="flex-1 flex flex-col min-h-0 animate-pulse">
           <Topbar />
-          <div className="flex-1 overflow-y-auto p-8 space-y-8 pointer-events-none">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8 pointer-events-none">
             <div className="h-12 w-1/3 bg-slate-800 rounded-xl" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[...Array(4)].map((_, idx) => (
@@ -111,9 +111,9 @@ function Analytics() {
     return (
       <div className="flex h-screen bg-slate-950">
         <Sidebar />
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col min-h-0 max-md:pb-16">
           <Topbar />
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+          <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center">
             <div className="w-24 h-24 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-center mb-6 shadow-xl text-cyan-500">
               <FaChartBar className="text-4xl" />
             </div>
@@ -137,10 +137,10 @@ function Analytics() {
     <div className="flex h-screen bg-slate-950">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col min-h-0">
+      <div className="flex-1 flex flex-col min-h-0 max-md:pb-16">
         <Topbar />
 
-        <div className="flex-1 overflow-y-auto p-8 space-y-8">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8">
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-3 w-full sm:w-auto ml-auto sm:ml-0 justify-end sm:justify-start">

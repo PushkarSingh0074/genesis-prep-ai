@@ -130,7 +130,7 @@ function History() {
     return (
       <div className="flex h-screen bg-slate-950 overflow-hidden animate-pulse">
         <div className="w-64 h-full bg-slate-950/40 border-r border-slate-900 hidden md:block" />
-        <div className="flex-1 flex flex-col p-8 space-y-8 overflow-y-auto">
+        <div className="flex-1 flex flex-col p-4 sm:p-8 space-y-8 overflow-y-auto">
           <div className="flex justify-between items-center">
             <div className="space-y-3">
               <div className="h-10 w-64 bg-slate-800 rounded-xl" />
@@ -148,10 +148,10 @@ function History() {
     <div className="flex h-screen bg-slate-950">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden max-md:pb-16">
         <Topbar />
 
-        <div className="flex-1 overflow-y-auto p-8 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-6">
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="w-full sm:w-auto flex justify-end">
@@ -304,15 +304,15 @@ function History() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[800px] border-collapse">
+                <table className="w-full sm:min-w-[800px] border-collapse">
                   <thead className="bg-slate-950/40 border-b border-slate-800">
                     <tr>
-                      <th className="text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Target Profile</th>
-                      <th className="text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Type Track</th>
-                      <th className="text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Score Index</th>
-                      <th className="text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Duration</th>
-                      <th className="text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Completion Date</th>
-                      <th className="text-center p-5 text-gray-400 text-sm font-semibold tracking-wider">Actions</th>
+                      <th className="text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Target Profile</th>
+                      <th className="hidden sm:table-cell text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Type Track</th>
+                      <th className="text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Score Index</th>
+                      <th className="hidden sm:table-cell text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Duration</th>
+                      <th className="hidden sm:table-cell text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Completion Date</th>
+                      <th className="text-center p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
@@ -321,7 +321,7 @@ function History() {
                         key={item._id || index}
                         className="hover:bg-slate-800/40 transition-colors duration-200"
                       >
-                        <td className="p-5">
+                        <td className="p-3 sm:p-5">
                           <div className="flex flex-col gap-2">
                             <span className="text-white font-semibold text-base">{item.company || "General Session"}</span>
                             <div className="flex flex-wrap gap-1.5 mt-0.5">
@@ -349,14 +349,14 @@ function History() {
                           </div>
                         </td>
 
-                        <td className="p-5 text-gray-300 text-sm font-medium">
+                        <td className="hidden sm:table-cell p-5 text-gray-300 text-sm font-medium">
                           <div className="flex flex-col">
                             <span>{item.interviewType}</span>
                             <span className="text-gray-500 text-xs mt-1">{item.questionCount || 0} Questions</span>
                           </div>
                         </td>
 
-                        <td className="p-5">
+                        <td className="p-3 sm:p-5">
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono tracking-wide ${
                             item.overallScore >= 80 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20" : item.overallScore >= 60 ? "bg-cyan-500/15 text-cyan-400 border border-cyan-500/20" : "bg-red-500/15 text-red-400 border border-red-500/20"
                           }`}>
@@ -364,11 +364,11 @@ function History() {
                           </span>
                         </td>
 
-                        <td className="p-5 text-gray-300 text-sm font-mono font-medium">
+                        <td className="hidden sm:table-cell p-5 text-gray-300 text-sm font-mono font-medium">
                           {formatDuration(item.duration)}
                         </td>
 
-                        <td className="p-5 text-gray-400 text-sm font-medium">
+                        <td className="hidden sm:table-cell p-5 text-gray-400 text-sm font-medium">
                           {item.createdAt 
                             ? new Date(item.createdAt).toLocaleDateString("en-IN", {
                                 day: "2-digit",
@@ -378,7 +378,7 @@ function History() {
                             : "-"}
                         </td>
 
-                        <td className="p-5">
+                        <td className="p-3 sm:p-5">
                           <div className="flex justify-center gap-3 items-center">
                             <button
                               onClick={() => navigate("/results", { state: { interviewId: item._id } })}

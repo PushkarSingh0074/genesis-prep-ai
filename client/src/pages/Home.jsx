@@ -136,7 +136,7 @@ function Home() {
     <div className="flex h-screen bg-slate-950">
       <Sidebar />
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden max-md:pb-16">
         <Topbar />
 
         <main className="flex-1 overflow-y-auto px-6 pb-12 pt-8 lg:px-10">

@@ -19,6 +19,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <ConfirmHost />
       <Toaster
         position="bottom-right"
+        containerStyle={{ bottom: 76 }}
         reverseOrder={false}
       />
     </BrowserRouter>

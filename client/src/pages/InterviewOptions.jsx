@@ -160,7 +160,7 @@ function InterviewOptions() {
             </Section>
 
             <Section title="Questions">
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {COUNTS.map((n) => (
                   <Choice key={n} active={questions === n} onClick={() => setQuestions(n)} className="text-center">
                     {n}

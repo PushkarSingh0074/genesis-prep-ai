@@ -220,7 +220,7 @@ function Topbar() {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <div className="relative z-[100] flex w-full items-center justify-between gap-6 border-b border-slate-800 bg-slate-950/55 px-6 py-3 backdrop-blur-xl lg:px-10">
+    <div className="relative z-[100] flex w-full items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/55 px-4 py-3 sm:gap-6 sm:px-6 backdrop-blur-xl lg:px-10">
       
       {/* Page title: plain text, no icon/underline/animation noise */}
       <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight text-white">

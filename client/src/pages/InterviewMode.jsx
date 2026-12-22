@@ -43,8 +43,8 @@ function InterviewMode() {
   }, []);
 
   return (
-    <div className="relative h-screen overflow-hidden bg-slate-950 flex flex-col justify-center items-center">
-      <div className="absolute top-8 left-8 z-20">
+    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 flex flex-col justify-center items-center px-5 py-20 text-center">
+      <div className="absolute top-4 left-4 sm:top-8 sm:left-8 z-20">
         <motion.button
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -70,7 +70,7 @@ function InterviewMode() {
           duration: 8,
           ease: "easeInOut",
         }}
-        className="absolute w-[700px] h-[700px] rounded-full bg-cyan-500/10 blur-[150px] pointer-events-none will-change-transform"
+        className="absolute w-[400px] h-[400px] sm:w-[700px] sm:h-[700px] rounded-full bg-cyan-500/10 blur-[150px] pointer-events-none will-change-transform"
       />
 
       <motion.div
@@ -78,14 +78,14 @@ function InterviewMode() {
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 120 }}
       >
-        <AICore size={230} state="idle" />
+        <AICore size={typeof window !== "undefined" && window.innerWidth < 640 ? 130 : 230} state="idle" />
       </motion.div>
 
       <motion.h1
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="text-white text-5xl font-bold mt-10"
+        className="text-white text-3xl sm:text-5xl font-bold mt-6 sm:mt-10"
       >
         Choose Interview Mode
       </motion.h1>
@@ -94,7 +94,7 @@ function InterviewMode() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.7 }}
-        className="text-gray-400 mt-3 text-lg"
+        className="text-gray-400 mt-3 text-base sm:text-lg"
       >
         I want to start my AI interview
       </motion.p>
@@ -108,7 +108,7 @@ function InterviewMode() {
           stiffness: 120,
           damping: 14,
         }}
-        className="flex gap-10 mt-16"
+        className="flex w-full flex-col items-center gap-5 sm:w-auto sm:flex-row sm:gap-10 mt-8 sm:mt-16"
       >
         <motion.div
           role="button"
@@ -122,7 +122,7 @@ function InterviewMode() {
           whileHover={{ scale: 1.03, y: -8, transition: cardTransition }}
           whileTap={{ scale: 0.98, transition: { duration: 0.08 } }}
           onClick={() => selectMode("voice")}
-          className="cursor-pointer bg-slate-900 border border-cyan-500 rounded-3xl p-8 w-80 shadow-xl hover:shadow-cyan-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          className="cursor-pointer bg-slate-900 border border-cyan-500 rounded-3xl p-8 w-full max-w-xs sm:w-80 shadow-xl hover:shadow-cyan-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-cyan-400"
         >
           <div className="w-20 h-20 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center mx-auto">
             <FaMicrophone className="text-white text-3xl" />
@@ -155,7 +155,7 @@ function InterviewMode() {
           whileHover={{ scale: 1.03, y: -8, transition: cardTransition }}
           whileTap={{ scale: 0.98, transition: { duration: 0.08 } }}
           onClick={() => selectMode("text")}
-          className="cursor-pointer bg-slate-900 border border-purple-500 rounded-3xl p-8 w-80 shadow-xl hover:shadow-purple-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-purple-400"
+          className="cursor-pointer bg-slate-900 border border-purple-500 rounded-3xl p-8 w-full max-w-xs sm:w-80 shadow-xl hover:shadow-purple-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-purple-400"
         >
           <div className="w-20 h-20 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center mx-auto">
             <FaKeyboard className="text-white text-3xl" />

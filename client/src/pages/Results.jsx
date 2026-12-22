@@ -170,7 +170,7 @@ function Results() {
           className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-8"
         >
           {/* SCORE CARD */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 flex flex-col items-center">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 flex flex-col items-center">
             <div className="relative w-56 h-56">
               <svg className="absolute inset-0 -rotate-90" width="224" height="224">
                 <circle
@@ -212,7 +212,7 @@ function Results() {
           </div>
 
           {/* SUMMARY SEGMENT */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 flex flex-col justify-between">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 flex flex-col justify-between">
             <div>
               <div className="flex justify-between items-start mb-8">
                 <div className="flex items-center gap-3">
@@ -468,7 +468,7 @@ function Results() {
           className="grid grid-cols-1 lg:grid-cols-[1.3fr_.7fr] gap-8 mt-10"
         >
           {/* AI Recommendations */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl">
             <div className="flex items-center gap-4 mb-8">
               <div className="w-14 h-14 rounded-2xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
                 <FaBrain className="text-cyan-400 text-2xl" />
@@ -510,7 +510,7 @@ function Results() {
           </div>
 
           {/* AI Final Snapshot Verdict */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-xl flex flex-col justify-between">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-3 mb-6">
                 <FaChartLine className="text-cyan-400 text-2xl" />
@@ -544,7 +544,7 @@ function Results() {
 
         {/* TIMELINE & FOOTER COMPONENT LOGS */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-10">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl">
             <h2 className="text-2xl font-bold text-white mb-8">Skill Breakdown</h2>
             {cards.map((skill) => (
               <div key={skill.title} className="mb-7">
@@ -565,7 +565,7 @@ function Results() {
             ))}
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl">
             <h2 className="text-2xl font-bold text-white mb-8">Interview Timeline</h2>
             <div className="space-y-8">
               {[
@@ -600,7 +600,7 @@ function Results() {
           transition={{ delay: 0.6 }}
           className="mt-12 mb-6"
         >
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl px-8 py-6 flex flex-wrap justify-between items-center gap-6 shadow-2xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl px-5 py-5 sm:px-8 sm:py-6 flex flex-wrap justify-between items-center gap-6 shadow-2xl">
             <div>
               <h2 className="text-white text-xl font-bold">Interview Completed Successfully 🎉</h2>
               <p className="text-gray-400 text-sm mt-2">

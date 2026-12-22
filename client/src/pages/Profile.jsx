@@ -300,7 +300,7 @@ function Profile() {
       }
     });
 
-    return Object.fromEntries(Object.entries(categories).filter(([_, v]) => v.length > 0));
+    return Object.fromEntries(Object.entries(categories).filter(([, v]) => v.length > 0));
   }, [user, resumeAnalysis]);
 
   if (loading) {
@@ -315,10 +315,10 @@ function Profile() {
     <div className="flex h-screen bg-slate-950 select-none text-white overflow-hidden">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden max-md:pb-16">
         <Topbar />
         
-        <div className="flex-1 overflow-y-auto p-8 space-y-8">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8">
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <button 
@@ -361,7 +361,7 @@ function Profile() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 { label: "Total Interviews", value: dashboardMetrics?.totalInterviews || 0, sub: "Sessions done", icon: <FaCalendarAlt className="text-cyan-400" /> },
                 { label: "Average Score", value: `${Number(dashboardMetrics?.averageScore || 0).toFixed(1)}%`, sub: "Global performance", icon: <FaChartBar className="text-emerald-400" /> },

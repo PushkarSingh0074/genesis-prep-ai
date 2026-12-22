@@ -16,11 +16,11 @@ export const generatePDF = async () => {
   );
 
   try {
-    const dataUrl = await toPng(report, {
-      pixelRatio: 3,
-      cacheBust: true,
-      backgroundColor: "#020617",
-    });
+    // Never leave the "Rendering..." toast spinning forever if the browser can't rasterise the page
+    const dataUrl = await Promise.race([
+      toPng(report, { pixelRatio: 2, cacheBust: true, backgroundColor: "#020617" }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
+    ]);
 
     const image = new Image();
 

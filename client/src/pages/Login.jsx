@@ -12,6 +12,7 @@ import {
   FaArrowRight,
 } from "react-icons/fa";
 
+import Logo from "../components/Logo";
 function Login() {
   const navigate = useNavigate();
   const { login: authLogin } = useAuth();
@@ -86,9 +87,10 @@ function Login() {
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleLogin}
-        className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-8 shadow-2xl"
+        className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 shadow-2xl"
       >
-        <h1 className="text-4xl font-bold text-white tracking-tight">
+        <Link to="/" className="mb-6 flex justify-center"><Logo /></Link>
+        <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
           Welcome Back
         </h1>
 

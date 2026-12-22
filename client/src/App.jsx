@@ -1,32 +1,34 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 // Protected Route Guard
 import ProtectedRoute from "./components/ProtectedRoute";
 
 // Components
-import WelcomeScreen from "./components/WelcomeScreen"; // 👈 Step 1: Added WelcomeScreen import
+const WelcomeScreen = lazy(() => import("./components/WelcomeScreen")); // 👈 Step 1: Added WelcomeScreen import
 
 // Pages Components
-import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import InterviewMode from "./pages/InterviewMode";
-import InterviewOptions from "./pages/InterviewOptions";
-import InterviewLoading from "./pages/InterviewLoading";
-import Interview from "./pages/Interview";
-import Results from "./pages/Results";
-import Analytics from "./pages/Analytics";
-import History from "./pages/History";
-import Achievements from "./pages/Achievements";
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
-import AIBoot from "./pages/AIBoot";
+const Home = lazy(() => import("./pages/Home"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const InterviewMode = lazy(() => import("./pages/InterviewMode"));
+const InterviewOptions = lazy(() => import("./pages/InterviewOptions"));
+const InterviewLoading = lazy(() => import("./pages/InterviewLoading"));
+const Interview = lazy(() => import("./pages/Interview"));
+const Results = lazy(() => import("./pages/Results"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const History = lazy(() => import("./pages/History"));
+const Achievements = lazy(() => import("./pages/Achievements"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Settings = lazy(() => import("./pages/Settings"));
+const AIBoot = lazy(() => import("./pages/AIBoot"));
 
 function App() {
   // Check active token stream state for predictive routing fallback loops
   const hasToken = localStorage.getItem("token");
 
   return (
+    <Suspense fallback={<div className="min-h-screen bg-[#030712]" />}>
     <Routes>
       {/* ================= PUBLIC ROUTES ================= */}
       <Route path="/login" element={<Login />} />
@@ -163,6 +165,7 @@ function App() {
         element={<Navigate to="/" replace />} 
       />
     </Routes>
+    </Suspense>
   );
 }
 

@@ -19,13 +19,26 @@ export const createInterview = async (req, res) => {
       difficulty,
       questionCount,
       mode,
+      resumeBased,
+      resumeText,
     } = req.body;
+
+    const count = Number(questionCount);
+    if (!company || !interviewType || !difficulty || !["voice", "text"].includes(mode) || !Number.isInteger(count) || count < 1 || count > 20) {
+      return res.status(400).json({ success: false, message: "Invalid interview settings." });
+    }
+
+    // Resume text comes from the client; fall back to the user's saved resume so it can't be skipped.
+    const useResume = Boolean(resumeBased);
+    const resume = useResume ? String(resumeText || "") : "";
 
     const questions = await generateQuestions(
       company,
       interviewType,
       difficulty,
-      questionCount
+      count,
+      resume,
+      useResume && Boolean(resume.trim())
     );
 
     const interview = await Interview.create({
@@ -34,6 +47,7 @@ export const createInterview = async (req, res) => {
       interviewType,
       difficulty,
       mode,
+      resumeBased: useResume,
       status: "in-progress",
       questions: questions.map((q) => ({
         question: q,
@@ -66,13 +80,22 @@ export const submitAnswer = async (req, res) => {
       duration,
     } = req.body;
 
-    const interview = await Interview.findById(interviewId);
+    if (typeof answer !== "string" || !answer.trim()) {
+      return res.status(400).json({ success: false, message: "Answer cannot be empty." });
+    }
+
+    // Scope to the logged-in user: otherwise anyone could answer (and score) someone else's interview.
+    const interview = await Interview.findOne({ _id: interviewId, user: req.user._id });
 
     if (!interview) {
       return res.status(404).json({
         success: false,
         message: "Interview not found",
       });
+    }
+
+    if (interview.completed) {
+      return res.status(409).json({ success: false, message: "Interview already completed." });
     }
 
     const currentQuestion = interview.questions[questionIndex];

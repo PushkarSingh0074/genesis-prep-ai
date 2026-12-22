@@ -9,8 +9,16 @@ export const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
+    if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string" ||
+        !name.trim() || !/^\S+@\S+\.\S+$/.test(email) || password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a name, a valid email and a password of at least 6 characters.",
+      });
+    }
+
     // Check if user already exists
-    const userExists = await User.findOne({ email });
+    const userExists = await User.findOne({ email: email.toLowerCase().trim() });
     if (userExists) {
       return res.status(400).json({
         success: false,
@@ -25,7 +33,7 @@ export const registerUser = async (req, res) => {
     // Create new user
     const user = await User.create({
       name,
-      email,
+      email: email.toLowerCase().trim(),
       password: hashedPassword,
     });
 
@@ -58,8 +66,13 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // Reject non-strings: an object here would become a Mongo query operator (NoSQL injection)
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ success: false, message: "Email and password are required." });
+    }
+
     // Check for user email
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
       return res.status(401).json({
         success: false,

@@ -2,7 +2,9 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
-import connectDB from "./config/db.js";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import connectDB, { pingDB, startKeepAlive } from "./config/db.js";
 
 // Routes Imports
 import authRoutes from "./routes/authRoutes.js";
@@ -18,20 +20,35 @@ dotenv.config();
 
 // Connect Database
 connectDB();
+startKeepAlive();
 
 // Create Express App
 const app = express();
 
 // Middlewares
-app.use(cors());
-app.use(express.json());
+app.set("trust proxy", 1); // behind Render's proxy: real client IP for rate limiting
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(",") } : undefined));
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+// Brute-force guard on login/register
+app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 50, standardHeaders: true, legacyHeaders: false }));
 
 // ⚡ Static assets serving for uploaded resume files
 app.use(
   "/uploads",
   express.static(path.join(process.cwd(), "uploads"))
 );
+
+// Health: touches MongoDB, so pinging this URL keeps both Render and Atlas awake
+app.get("/api/health", async (req, res) => {
+  try {
+    res.status(200).json({ success: true, db: await pingDB() });
+  } catch (e) {
+    res.status(503).json({ success: false, db: false });
+  }
+});
 
 // Home Route
 app.get("/", (req, res) => {

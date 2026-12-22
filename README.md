@@ -2,6 +2,8 @@
 
 > An AI-powered interview preparation platform that simulates real-world interviews, conducts voice and text-based interview sessions, and provides intelligent AI performance analysis.
 
+**Live app:** https://genesis-prep-ai-2.onrender.com (API: https://genesis-prep-ai-1.onrender.com). The free Render server sleeps when idle, so the first load can take about a minute.
+
 ## 🌟 Overview
 
 Genesis Prep AI is a full-stack AI interview preparation platform designed to help candidates practice and improve their interview skills.
@@ -25,6 +27,19 @@ The platform uses Google Gemini AI to dynamically generate interview questions a
 - AI interviewer voice responses
 - Live transcript preview
 - Interview progress tracking
+
+### 🗣️ Speech Measurements (voice mode)
+
+Counted in code from the transcript and timing, shown separately from the AI scores:
+
+- Words per minute
+- Filler words (for example "basically", "you know"; browsers often drop "um" and "uh" before we see the text)
+- Pauses of 1.5 seconds or more
+
+### 📄 Resume Features
+
+- PDF resume upload with an ATS score, skills gaps and recommendations
+- Resume-based interview rounds built from your own resume
 
 ### ⌨️ Text Interview Mode
 
@@ -65,6 +80,8 @@ The dashboard tracks:
 - Password Hashing with bcrypt
 - JWT Authentication
 - Protected User Sessions
+- Per-user rate limits and daily caps on AI-backed actions, input length limits, and allowed-list checks on interview settings
+- Answers and resume text are treated as untrusted data in AI prompts; scores are clamped and the overall score is calculated in code
 
 ---
 
@@ -168,8 +185,7 @@ Performance Reports
 
 ## Artificial Intelligence
 
-- Google Gemini AI
-- Gemini 2.5 Flash
+- Google Gemini AI (Gemini 2.5 Flash) through the `@google/genai` SDK
 
 ## Database
 
@@ -179,6 +195,11 @@ Performance Reports
 
 - Render Web Service
 - Render Static Site
+
+## Testing
+
+- Node's built-in test runner, supertest, an in-memory MongoDB and a mocked Gemini
+- GitHub Actions runs the tests on every push and pull request
 
 ## Version Control
 
@@ -215,6 +236,8 @@ AIInterviewPlatform
 │   ├── models
 │   ├── routes
 │   ├── services
+│   ├── test
+│   ├── eval
 │   ├── server.js
 │   └── package.json
 │
@@ -226,6 +249,8 @@ AIInterviewPlatform
 │   ├── login.png
 │   └── results.png
 │
+├── .github/workflows
+├── PROGRESS.md
 ├── README.md
 └── .gitignore
 ```
@@ -237,7 +262,7 @@ AIInterviewPlatform
 ## 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Pushkar3260/genesis-prep-ai.git
+git clone https://github.com/PushkarSingh0074/genesis-prep-ai.git
 cd genesis-prep-ai
 ```
 
@@ -274,14 +299,23 @@ VITE_API_URL=your_backend_api_url
 
 > Never commit `.env` files or API keys to a public repository.
 
-## 5. Start the Backend
+## 5. Run the Tests (optional)
+
+```bash
+cd server
+npm test
+```
+
+The first run downloads a MongoDB binary for the in-memory database.
+
+## 6. Start the Backend
 
 ```bash
 cd server
 npm run dev
 ```
 
-## 6. Start the Frontend
+## 7. Start the Frontend
 
 Open another terminal.
 
@@ -336,16 +370,14 @@ Instead of relying on static interview question lists, Genesis Prep AI creates a
 
 # 🔮 Future Improvements
 
-- Resume-based interview generation
 - Job description analysis
 - Coding interview environment
 - Real-time AI follow-up questions
-- Advanced speech analysis
+- Deeper speech analysis (tone, clarity)
 - Interview video analysis
 - Company-specific interview datasets
 - AI-generated personalized study plans
 - Recruiter interview simulation
-- Interview performance comparison charts
 
 ---
 

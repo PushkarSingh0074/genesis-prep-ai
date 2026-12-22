@@ -11,7 +11,7 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 | 5 | Tests and GitHub Actions | done (CI not yet run on GitHub) |
 | 6 | Voice metrics measured in code | done |
 | 7 | Eval set and comparison script | done |
-| 8 | README fixes | todo |
+| 8 | README fixes | done |
 
 ## Findings from reading the code first
 
@@ -56,3 +56,9 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 - `server/eval/qa_pairs.csv`: 40 question-answer pairs I wrote (24 technical, 16 behavioral). They range from strong to wrong on purpose, and 4 contain prompt-injection attempts. The `human_score` column is empty. I did not fill it and will not; there is no quality label column either, so nothing nudges your grading.
 - `npm run eval` (in `server/`) grades each row 3 times with the app's own `evaluateAnswer`, then prints stability (spread between the 3 gradings) and, once you have filled scores in, agreement (mean absolute error, bias, Pearson and Spearman correlation, share within 10 points, rows where the model is 30+ above you). `--dry` runs with a fake model and no API calls; `--runs`, `--limit` change size. Raw results go to `server/eval/results-*.json` (git-ignored).
 - Not run against real Gemini over all 40 rows (120 calls, uses your quota). Only the dry run and unit tests of the maths have run.
+
+## Step 8 notes
+
+- Clone URL fixed (`Pushkar3260` -> `PushkarSingh0074`, matching the git remote). Live link added (the README had none).
+- Moved to features because they exist: resume-based interview rounds, resume upload and ATS score. "Interview performance comparison charts" were already in the app (Analytics, History, score trend on the dashboard), so that line was dropped from the future list. "Advanced speech analysis" is split: pace, fillers and pauses now exist (listed under features); deeper analysis (tone, clarity) stays in the future list.
+- Added: rate-limit/validation and prompt-safety bullets, Gemini SDK, testing section and a test step in setup.

@@ -85,7 +85,7 @@ function Achievements() {
 
   if (loading) {
     return (
-      <div className="flex h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-black animate-pulse">
+      <div className="flex h-screen overflow-hidden bg-slate-950 animate-pulse">
         <div className="hidden h-full w-64 border-r border-slate-900 bg-slate-950/40 md:block" />
         <div className="flex flex-1 items-center justify-center font-semibold text-white">
           Loading achievements dashboard...
@@ -95,7 +95,7 @@ function Achievements() {
   }
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+    <div className="flex h-screen bg-slate-950">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

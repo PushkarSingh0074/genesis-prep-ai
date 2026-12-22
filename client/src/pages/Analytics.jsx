@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
-import { FaChartLine, FaSyncAlt, FaChartBar, FaFire, FaHeartbeat, FaAward } from "react-icons/fa";
+import { FaSyncAlt, FaChartBar, FaFire, FaHeartbeat, FaAward } from "react-icons/fa";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
@@ -85,7 +85,7 @@ function Analytics() {
 
   if (loading) {
     return (
-      <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black overflow-hidden select-none">
+      <div className="flex h-screen bg-slate-950 overflow-hidden select-none">
         <Sidebar />
         <div className="flex-1 flex flex-col min-h-0 animate-pulse">
           <Topbar />
@@ -109,7 +109,7 @@ function Analytics() {
 
   if (metrics.totalInterviews === 0) {
     return (
-      <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+      <div className="flex h-screen bg-slate-950">
         <Sidebar />
         <div className="flex-1 flex flex-col min-h-0">
           <Topbar />
@@ -134,7 +134,7 @@ function Analytics() {
   }
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+    <div className="flex h-screen bg-slate-950">
       <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 

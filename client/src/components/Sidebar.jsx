@@ -5,8 +5,7 @@ import toast from "react-hot-toast";
 import GenesisOrbMini from "./GenesisOrbMini";
 import {
   FaHome,
-  FaMicrophone,
-  FaHistory,
+    FaHistory,
   FaChartLine,
   FaTrophy,
   FaUser,
@@ -97,43 +96,6 @@ function Sidebar() {
         </div>
       </div>
 
-      {/* Start Interview Container */}
-      <div className="p-4 flex justify-center items-center">
-        <Link
-          to="/interview-mode"
-          title={collapsed ? "Start Interview" : ""}
-          className={`
-            rounded-xl
-            bg-gradient-to-r
-            from-cyan-500
-            to-blue-600
-            font-semibold
-            text-white
-            transition-all
-            duration-300
-            hover:scale-[1.02]
-            ${
-              collapsed
-                ? "w-12 h-12 flex items-center justify-center"
-                : "w-full py-3 px-4 flex items-center justify-center gap-3"
-            }
-          `}
-        >
-          <FaMicrophone className="text-lg flex-shrink-0" />
-          <span
-            className={`
-              overflow-hidden
-              whitespace-nowrap
-              transition-all
-              duration-300
-              ${collapsed ? "opacity-0 w-0 pointer-events-none" : "opacity-100 w-auto"}
-            `}
-          >
-            Start Interview
-          </span>
-        </Link>
-      </div>
-
       {/* Navigation Links */}
       <div className="flex-1 px-4 space-y-2 overflow-y-auto overflow-x-hidden">
         {navItems.map((item) => {
@@ -155,7 +117,7 @@ function Sidebar() {
                 duration-300
                 ${
                   active
-                    ? "bg-cyan-500/10 border border-cyan-500 text-cyan-300"
+                    ? "bg-slate-900 border border-transparent text-cyan-300"
                     : "border border-transparent text-gray-400 hover:bg-slate-900 hover:text-white"
                 }
               `}
@@ -186,41 +148,14 @@ function Sidebar() {
 
       {/* Footer Details */}
       <div className="border-t border-slate-800 p-4 space-y-4">
-        {/* Status Tracker */}
-        <div className="rounded-xl bg-slate-900 p-3 flex flex-col items-center justify-center min-h-[52px] transition-all duration-300">
-          {collapsed ? (
-            <div className="relative flex h-3 w-3 my-1">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-500" title="AI Engine Online"></span>
-            </div>
-          ) : (
-            <div className="w-full transition-all duration-300">
-              <p className="text-xs text-gray-500">AI Engine</p>
-              <p className="text-cyan-400 font-semibold mt-1 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-cyan-400 inline-block animate-pulse" />
-                Online
-              </p>
-
-              <div className="w-full h-1.5 rounded-full bg-slate-800 mt-3 overflow-hidden">
-                <div className="h-full w-full bg-gradient-to-r from-cyan-400 to-blue-600 rounded-full" />
-              </div>
-
-              <p className="text-[10px] text-gray-500 mt-2">Version 1.0.0</p>
-            </div>
-          )}
-        </div>
-
         {/* Logout Action */}
         <button
           onClick={handleLogout}
           title={collapsed ? "Logout" : ""}
           className={`
-            border
-            border-red-500/30
-            bg-red-500/10
-            text-red-400
-            hover:bg-red-500
-            hover:text-white
+            text-gray-500
+            hover:bg-slate-900
+            hover:text-red-400
             transition-all
             duration-300
             font-medium

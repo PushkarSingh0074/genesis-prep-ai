@@ -106,16 +106,10 @@ export const getLatestResume = async (req, res) => {
   try {
     const resume = await Resume.findOne({ user: req.user._id });
 
-    if (!resume) {
-      return res.status(404).json({
-        success: false,
-        message: "No resume document found matching this authenticated profile.",
-      });
-    }
-
+    // No resume yet is a normal state, not an error (a 404 just spams the browser console)
     return res.status(200).json({
       success: true,
-      resume,
+      resume: resume || null,
     });
 
   } catch (error) {

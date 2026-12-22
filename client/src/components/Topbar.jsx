@@ -11,7 +11,6 @@ import {
   FaUser,
   FaCog,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
 import NotificationDropdown from "./NotificationDropdown";
 
 function Topbar() {
@@ -214,83 +213,25 @@ function Topbar() {
   return (
     <div className="relative z-[100] flex w-full items-center justify-between gap-6 border-b border-slate-800 bg-slate-950/55 px-6 py-3 backdrop-blur-xl lg:px-10">
       
-      {/* Dynamic Page Identity */}
-      <div className="min-w-0">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 16 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="flex items-center gap-4"
-          >
-            <motion.div
-              initial={{ scale: 0.85, rotate: -8 }}
-              animate={{ scale: 1, rotate: 0 }}
-              className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${currentPage.line} text-lg text-slate-950 shadow-lg sm:flex`}
-            >
-              {currentPage.icon}
-            </motion.div>
-
-            <div className="min-w-0">
-              <p className="mb-1 text-[10px] font-bold tracking-[0.24em] text-slate-500">
-                {currentPage.label}
-              </p>
-
-              <div className="relative inline-block pb-3">
-                <div className="flex items-center gap-3">
-                  <motion.span
-                    animate={{ scale: [1, 1.2, 1], opacity: [0.65, 1, 0.65] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${currentPage.orb}`}
-                  />
-                  <h1 className={`whitespace-nowrap text-3xl font-black tracking-[-0.04em] lg:text-4xl ${currentPage.color}`}>
-                    {currentPage.title}
-                  </h1>
-                </div>
-
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  style={{ transformOrigin: "left" }}
-                  className={`absolute bottom-0 left-0 h-1 w-full rounded-full bg-gradient-to-r ${currentPage.line}`}
-                />
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      {/* Page title: plain text, no icon/underline/animation noise */}
+      <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight text-white">
+        {currentPage.title}
+      </h1>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-4">
-        {/* Live Streak Tracker */}
-        <div className="flex items-center gap-2 bg-orange-500/10 border border-orange-500/20 rounded-xl px-4 py-2">
-          <FaFire className="text-orange-400" />
-          <div>
-            <p className="text-orange-300 text-sm font-semibold">
-              {userData.currentStreak || 0} Day Streak
-            </p>
-            <p className="text-gray-500 text-xs">
-              {(userData.currentStreak || 0) === 0 ? "Start your first interview" : "Keep the streak alive"}
-            </p>
+      <div className="flex items-center gap-2">
+        {/* Streak: small chip, only when there is one */}
+        {(userData.currentStreak || 0) > 0 && (
+          <div className="flex items-center gap-1.5 text-sm font-medium text-orange-300" title="Day streak">
+            <FaFire /> {userData.currentStreak}
           </div>
-        </div>
-
-        {/* Achievement Link */}
-        <button
-          onClick={() => navigate("/achievements")}
-          className="bg-slate-900 border border-slate-700 p-3 rounded-xl hover:bg-slate-800 transition"
-        >
-          <FaTrophy className="text-yellow-400 text-lg" />
-        </button>
+        )}
 
         {/* Notifications Control Section */}
         <div ref={notificationRef} className="relative z-[200]">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="relative bg-slate-900 border border-slate-700 p-3 rounded-xl hover:bg-slate-800 transition"
+            className="relative p-3 rounded-xl hover:bg-slate-900 transition"
           >
             <FaBell className="text-gray-300" />
             {unreadCount > 0 && (
@@ -313,19 +254,14 @@ function Topbar() {
         {/* Profile Summary Trigger */}
         <button
           onClick={() => navigate("/profile")}
-          className="flex items-center gap-3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 hover:bg-slate-800 transition mx-1"
+          className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-900 transition"
         >
-          <div className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold select-none">
+          <div className="w-9 h-9 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center text-white font-bold select-none">
             {userData.name?.[0]?.toUpperCase() || "U"}
           </div>
-          <div className="text-left hidden sm:block">
-            <p className="text-white text-sm font-semibold truncate max-w-[120px]">
-              {/* Updated identity output token */}
-              {userData.name || "User"}
-            </p>
-            {/* Updated context display tier badge */}
-            <p className="text-gray-500 text-[11px] mt-0.5">Genesis Member</p>
-          </div>
+          <p className="hidden sm:block text-white text-sm font-medium truncate max-w-[120px]">
+            {userData.name || "User"}
+          </p>
         </button>
       </div>
     </div>

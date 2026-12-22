@@ -56,7 +56,7 @@ function InterviewLoading() {
   }, [currentStep, cancelLoading, navigate, state]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black flex items-center justify-center px-8 relative">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-8 relative">
       <div className="absolute top-8 left-8 z-20">
         <button
           onClick={() => setShowExitModal(true)}

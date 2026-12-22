@@ -7,8 +7,7 @@ import AIRecommendations from "../components/AIRecommendations";
 import RecentSession from "../components/RecentSession";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
-import StatsCard from "../components/StatsCard";
-import QuickAction from "../components/QuickAction";
+import { motion } from "framer-motion";
 
 function Home() {
   const navigate = useNavigate();
@@ -76,7 +75,7 @@ function Home() {
 
   if (loading) {
     return (
-      <div className="flex h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-black animate-pulse">
+      <div className="flex h-screen overflow-hidden bg-slate-950 animate-pulse">
         <div className="hidden h-full w-64 border-r border-slate-900 bg-slate-950/40 md:block" />
 
         <div className="flex flex-1 flex-col overflow-y-auto p-6">
@@ -124,362 +123,135 @@ function Home() {
   const metrics = dashboard?.metrics || {};
   const userDetails = dashboard?.user || {};
   const skillMastery = dashboard?.skillMastery || [];
-  const recentInterviews =
-    dashboard?.recentInterviews || [];
+  const recentInterviews = dashboard?.recentInterviews || [];
+  const firstName = (userDetails?.fullName || "there").split(" ")[0];
+
+  const stats = [
+    { label: "Interviews", value: metrics?.totalInterviews ?? 0 },
+    { label: "Average score", value: `${Math.round(metrics?.averageScore ?? 0)}` },
+    { label: "Best score", value: `${metrics?.bestScore ?? 0}` },
+  ];
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+    <div className="flex h-screen bg-slate-950">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar />
 
-        <main className="flex-1 overflow-y-auto px-6 pb-8 pt-5">
-          <div className="mx-auto w-full max-w-[1800px]">
-
-            {/* ================= HERO ================= */}
-
-            <section className="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-12">
-              {/* Greeting Card */}
-
-              <div className="relative min-h-[190px] overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 p-7 xl:col-span-5">
-                <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
-
-                <div className="absolute -bottom-20 left-20 h-40 w-40 rounded-full bg-blue-500/5 blur-3xl" />
-
-                <div className="relative z-10 flex h-full flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
-                      {dynamicGreeting}
-                    </p>
-
-                    <h1 className="mt-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
-                      {userDetails?.fullName || "Developer"} 👋
-                    </h1>
-
-                    <p className="mt-3 text-sm text-slate-400">
-                      Ready to crack your next AI interview?
-                    </p>
-                  </div>
-
-                  <div className="mt-7 flex flex-wrap gap-3">
-                    <span className="rounded-xl border border-orange-500/20 bg-orange-500/10 px-4 py-2 text-xs font-semibold text-orange-300">
-                      🔥 {metrics.currentStreak || 0} Day Streak
-                    </span>
-
-                    <span className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300">
-                      🎯{" "}
-                      {Math.round(
-                        metrics.readinessPercentage ?? 0
-                      )}
-                      % Interview Ready
-                    </span>
-                  </div>
-                </div>
+        <main className="flex-1 overflow-y-auto px-6 pb-12 pt-8 lg:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="mx-auto w-full max-w-5xl space-y-10"
+          >
+            {/* Hero: one message, one main action */}
+            <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-sm text-slate-500">{dynamicGreeting}</p>
+                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                  Welcome back, {firstName}
+                </h1>
+                <p className="mt-2 max-w-md text-slate-400">
+                  {metrics?.totalInterviews > 0
+                    ? "Pick up where you left off and keep improving."
+                    : "Take your first mock interview and get instant feedback."}
+                </p>
               </div>
 
-              {/* Quick Actions */}
-
-              <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 xl:col-span-7">
-                <QuickAction
-                  text="Start Interview"
-                  className="h-full min-h-[190px]"
-                />
-
-                <QuickAction
-                  text="Upload Resume"
-                  className="h-full min-h-[190px]"
-                />
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate("/profile")}
+                  className="rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white"
+                >
+                  Upload resume
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/interview-mode")}
+                  className="rounded-xl bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 active:scale-[0.98]"
+                >
+                  Start interview
+                </button>
               </div>
             </section>
-                        {/* ================= STATS ================= */}
 
-            <section className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              <StatsCard
-                title="Interviews Taken"
-                value={metrics?.totalInterviews ?? 0}
-                subtitle={
-                  metrics?.interviewsThisWeek
-                    ? `+${metrics.interviewsThisWeek} this week`
-                    : "Steady pace"
-                }
-              />
-
-              <StatsCard
-                title="Average Score"
-                value={`${Math.round(
-                  metrics?.averageScore ?? 0
-                )}/100`}
-                subtitle={
-                  metrics?.averageScore >= 75
-                    ? "Excellent"
-                    : metrics?.averageScore >= 50
-                    ? "Good Progress"
-                    : "Practice Recommended"
-                }
-              />
-
-              <StatsCard
-                title="Best Score"
-                value={`${metrics?.bestScore ?? 0}/100`}
-                subtitle="Personal Best"
-              />
-
-              <StatsCard
-                title="Current Streak"
-                value={metrics?.currentStreak ?? 0}
-                subtitle="Keep Going 🔥"
-              />
+            {/* Stats: one quiet strip instead of four cards */}
+            <section className="grid grid-cols-3 divide-x divide-slate-800 rounded-2xl border border-slate-800 bg-slate-900/40">
+              {stats.map((st) => (
+                <div key={st.label} className="px-6 py-5">
+                  <p className="text-sm text-slate-500">{st.label}</p>
+                  <p className="mt-1 text-3xl font-semibold tracking-tight text-white">{st.value}</p>
+                </div>
+              ))}
             </section>
 
-            {/* ================= MAIN DASHBOARD ================= */}
+            {/* Recent sessions */}
+            <section>
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-white">Recent sessions</h2>
+                {recentInterviews.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/history")}
+                    className="text-sm text-cyan-400 transition hover:text-cyan-300"
+                  >
+                    View all
+                  </button>
+                )}
+              </div>
 
-            <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {/* ================= LEFT COLUMN ================= */}
-
-              <div className="space-y-6 lg:col-span-2">
-                {/* Recent Sessions */}
-
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition-all duration-300 hover:border-slate-700">
-                  <div className="mb-6 flex items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-xl font-semibold tracking-tight text-white">
-                        Recent Sessions
-                      </h2>
-
-                      <p className="mt-1 text-sm text-slate-500">
-                        Your latest AI interview performances
-                      </p>
-                    </div>
-
-                    {recentInterviews.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => navigate("/history")}
-                        className="shrink-0 text-sm font-medium text-cyan-400 transition hover:text-cyan-300"
-                      >
-                        View All ({metrics.totalInterviews}) →
-                      </button>
-                    ) : (
-                      <span className="shrink-0 cursor-not-allowed select-none text-sm font-medium text-slate-700">
-                        View All
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="space-y-3">
-                    {recentInterviews.length > 0 ? (
-                      recentInterviews.map((item) => (
-                        <RecentSession
-                          key={item._id}
-                          id={item._id}
-                          company={item.company}
-                          topic={item.interviewType}
-                          score={item.overallScore}
-                          difficulty={item.difficulty}
-                          mode={item.mode}
-                          time={new Date(
-                            item.createdAt
-                          ).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                          })}
-                        />
-                      ))
-                    ) : (
-                      <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 px-6 py-10 text-center">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-xl">
-                          🎙️
-                        </div>
-
-                        <h3 className="mt-4 text-sm font-semibold text-slate-300">
-                          No interview sessions yet
-                        </h3>
-
-                        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">
-                          Complete your first AI interview to start
-                          tracking your performance and progress.
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={() => navigate("/ai-boot")}
-                          className="mt-5 rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-2 text-sm font-medium text-cyan-300 transition hover:border-cyan-500/40 hover:bg-cyan-500/15"
-                        >
-                          Start First Interview
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* ================= TOPIC MASTERY ================= */}
-
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition-all duration-300 hover:border-slate-700">
-                  <div className="mb-6">
-                    <h2 className="text-xl font-semibold tracking-tight text-white">
-                      Topic Mastery
-                    </h2>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      Track your technical interview strengths
-                    </p>
-                  </div>
-
-                  {skillMastery.length > 0 &&
-                  metrics?.totalInterviews > 0 ? (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                      {skillMastery.map((skill, index) => {
-                        const colorPalette = [
-                          "text-blue-400",
-                          "text-yellow-400",
-                          "text-emerald-400",
-                          "text-purple-400",
-                        ];
-
-                        return (
-                          <SkillProgress
-                            key={skill.topic || index}
-                            topic={skill.topic}
-                            value={skill.value}
-                            color={
-                              colorPalette[
-                                index % colorPalette.length
-                              ]
-                            }
-                          />
-                        );
+              {recentInterviews.length > 0 ? (
+                <div className="space-y-3">
+                  {recentInterviews.map((item) => (
+                    <RecentSession
+                      key={item._id}
+                      id={item._id}
+                      company={item.company}
+                      topic={item.interviewType}
+                      score={item.overallScore}
+                      difficulty={item.difficulty}
+                      mode={item.mode}
+                      time={new Date(item.createdAt).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
                       })}
-                    </div>
-                  ) : (
-                    <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 px-6 py-10 text-center">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-xl">
-                        📊
-                      </div>
-
-                      <h3 className="mt-4 text-sm font-semibold text-slate-300">
-                        Topic analytics locked
-                      </h3>
-
-                      <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
-                        Complete interview sessions to unlock topic
-                        mastery analytics and discover your strongest
-                        technical areas.
-                      </p>
-                    </div>
-                  )}
+                    />
+                  ))}
                 </div>
-              </div>
-                            {/* ================= RIGHT COLUMN ================= */}
-
-              <aside className="space-y-6">
-                {/* AI Recommendations */}
-
-                <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 transition-all duration-300 hover:border-slate-700">
-                  <AIRecommendations
-                    insights={dashboard?.recommendations || []}
-                  />
+              ) : (
+                <div className="rounded-2xl border border-dashed border-slate-800 px-6 py-12 text-center">
+                  <p className="text-slate-300">No interviews yet</p>
+                  <p className="mt-1 text-sm text-slate-500">Your sessions and scores will show up here.</p>
                 </div>
-
-                {/* ================= ACHIEVEMENTS ================= */}
-
-                <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-500/30 hover:shadow-xl hover:shadow-yellow-500/5">
-                  {/* Background Glow */}
-
-                  <div className="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-yellow-500/10 blur-3xl" />
-
-                  <div className="relative z-10">
-                    {/* Header */}
-
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-yellow-500/70">
-                          Progress
-                        </p>
-
-                        <h2 className="mt-2 text-xl font-semibold tracking-tight text-white">
-                          Achievements
-                        </h2>
-                      </div>
-
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-yellow-500/20 bg-yellow-500/10 text-xl">
-                        🏆
-                      </div>
-                    </div>
-
-                    {/* Achievement Count */}
-
-                    <div className="mt-7">
-                      <div className="flex items-end gap-2">
-                        <span className="text-4xl font-bold tracking-tight text-white">
-                          {userDetails?.achievementsCount || 0}
-                        </span>
-
-                        <span className="pb-1 text-sm font-medium text-slate-500">
-                          unlocked
-                        </span>
-                      </div>
-
-                      <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                        Complete interviews, improve your scores, and
-                        maintain streaks to unlock new milestones.
-                      </p>
-                    </div>
-
-                    {/* Progress Divider */}
-
-                    <div className="my-6 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent" />
-
-                    {/* Achievement Hints */}
-
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 text-sm">
-                          🔥
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-300">
-                            Build your streak
-                          </p>
-
-                          <p className="mt-0.5 text-xs text-slate-600">
-                            Practice interviews consistently
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-sm">
-                          🎯
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-300">
-                            Improve your score
-                          </p>
-
-                          <p className="mt-0.5 text-xs text-slate-600">
-                            Master your weakest interview topics
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* View Button */}
-
-                    <button
-                      type="button"
-                      onClick={() => navigate("/achievements")}
-                      className="mt-6 w-full rounded-xl border border-slate-700 bg-slate-800 py-3 text-sm font-semibold text-white transition-all duration-300 hover:border-yellow-500/30 hover:bg-slate-700"
-                    >
-                      View Achievements
-                    </button>
-                  </div>
-                </div>
-              </aside>
+              )}
             </section>
-                      </div>
+
+            {/* Topics and tips only once there is data */}
+            {skillMastery.length > 0 && metrics?.totalInterviews > 0 && (
+              <section>
+                <h2 className="mb-4 text-lg font-semibold text-white">Topic mastery</h2>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {skillMastery.map((skill, index) => (
+                    <SkillProgress
+                      key={skill.topic || index}
+                      topic={skill.topic}
+                      value={skill.value}
+                      color={["text-blue-400", "text-yellow-400", "text-emerald-400", "text-purple-400"][index % 4]}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(dashboard?.recommendations || []).length > 0 && (
+              <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/40">
+                <AIRecommendations insights={dashboard.recommendations} />
+              </section>
+            )}
+          </motion.div>
         </main>
       </div>
     </div>

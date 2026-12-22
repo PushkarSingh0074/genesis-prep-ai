@@ -3,16 +3,7 @@ import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 import toast, { Toaster } from "react-hot-toast";
 
-import {
-  FaCog,
-  FaMicrophone,
-  FaBell,
-  FaGlobe,
-  FaShieldAlt,
-  FaInfoCircle,
-  FaSave,
-  FaUndo,
-} from "react-icons/fa";
+import { FaMicrophone, FaBell, FaSave, FaUndo } from "react-icons/fa";
 
 function Settings() {
   const defaultSettings = {
@@ -59,7 +50,7 @@ function Settings() {
   };
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+    <div className="flex h-screen bg-slate-950">
       <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 
@@ -88,8 +79,8 @@ function Settings() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="md:col-span-2 space-y-6">
+          <div className="max-w-3xl">
+            <div className="space-y-6">
               
               <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-6">
                 <div className="flex items-center gap-3 border-b border-slate-800/60 pb-4">
@@ -97,20 +88,7 @@ function Settings() {
                   <h2 className="text-xl font-bold text-white">AI Voice Engine</h2>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-2">
-                    <label className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Voice Profile</label>
-                    <select
-                      value={settings.voice}
-                      onChange={(e) => updateSetting("voice", e.target.value)}
-                      className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-gray-300 outline-none hover:border-slate-700 transition cursor-pointer"
-                    >
-                      <option value="Female">Female (Amelia)</option>
-                      <option value="Male">Male (Ethan)</option>
-                      <option value="Neural_Mono">Neural Robot (Monospace)</option>
-                    </select>
-                  </div>
-
+                <div className="grid grid-cols-1 gap-6">
                   <div className="flex flex-col gap-2">
                     <label className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Pacing Speed</label>
                     <select
@@ -215,39 +193,6 @@ function Settings() {
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-4">
-                <div className="flex items-center gap-3 border-b border-slate-800/60 pb-3">
-                  <FaGlobe className="text-emerald-400 text-base" />
-                  <h2 className="text-lg font-bold text-white">Localization</h2>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Evaluation Language</label>
-                  <select
-                    value={settings.language}
-                    onChange={(e) => updateSetting("language", e.target.value)}
-                    className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-gray-300 outline-none hover:border-slate-700 transition cursor-pointer w-full"
-                  >
-                    <option value="English">English (Global)</option>
-                    <option value="Hindi">Hindi (In-dev)</option>
-                    <option value="Spanish">Spanish</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-3 select-none">
-                <div className="flex items-center gap-3 border-b border-slate-800/60 pb-3">
-                  <FaShieldAlt className="text-yellow-500 text-base" />
-                  <h2 className="text-lg font-bold text-white">Privacy Engine</h2>
-                </div>
-                <div className="flex gap-3 text-xs text-gray-400 leading-relaxed font-medium">
-                  <FaInfoCircle className="text-slate-500 mt-0.5 text-base flex-shrink-0" />
-                  <p>
-                    Audio streams, textual scripts, and extracted PDF contextual data logs parsed under this sandbox profile map exclusively to secured local environment configurations.
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
           </div>
         </main>

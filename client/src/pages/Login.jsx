@@ -86,7 +86,7 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black flex justify-center items-center px-6 select-none">
+    <div className="min-h-screen bg-slate-950 flex justify-center items-center px-6 select-none">
       <Toaster position="top-right" reverseOrder={false} />
 
       <motion.form

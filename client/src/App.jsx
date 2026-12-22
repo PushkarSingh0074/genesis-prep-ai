@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 
 // Protected Route Guard
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -24,11 +25,12 @@ const Settings = lazy(() => import("./pages/Settings"));
 const AIBoot = lazy(() => import("./pages/AIBoot"));
 
 function App() {
+  const { pathname } = useLocation();
   // Check active token stream state for predictive routing fallback loops
-  const hasToken = localStorage.getItem("token");
 
   return (
     <Suspense fallback={<div className="min-h-screen bg-[#030712]" />}>
+    <motion.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: "easeOut" }}>
     <Routes>
       {/* ================= PUBLIC ROUTES ================= */}
       <Route path="/login" element={<Login />} />
@@ -165,6 +167,7 @@ function App() {
         element={<Navigate to="/" replace />} 
       />
     </Routes>
+    </motion.div>
     </Suspense>
   );
 }

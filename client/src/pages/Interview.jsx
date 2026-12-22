@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FaCircle, FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 
@@ -119,128 +119,42 @@ function Interview() {
     }
   };
 
-  const progress = Math.min((currentQuestion / questionCount) * 100, 100);
-
+  
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black overflow-hidden">
+    <div className="min-h-screen bg-slate-950 overflow-hidden">
       <div className="mx-auto max-w-[1800px] p-6 h-screen flex flex-col justify-between">
         
         {/* ================= HEADER ================= */}
-        <div className="flex justify-between items-center mb-6 flex-shrink-0">
+        <div className="flex justify-between items-center mb-5 flex-shrink-0">
           <div>
-            <div className="flex flex-col items-start gap-1">
-              <h1 className="text-3xl font-bold text-white">
-                {company} {interviewType} Interview
-              </h1>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 border border-emerald-500/30">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[10px] font-bold tracking-wider text-emerald-400 uppercase">
-                  LIVE INTERVIEW
-                </span>
-              </div>
-            </div>
-            <p className="mt-2 text-sm text-gray-400">
-              {difficulty} • {questionCount} Questions • {" "}
-              {mode === "voice" ? "Voice Interview" : "Text Interview"}
+            <h1 className="text-2xl font-semibold tracking-tight text-white">
+              {company} {interviewType} Interview
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              {difficulty} · {questionCount} questions · {mode === "voice" ? "Voice" : "Text"}
             </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="min-w-[150px] rounded-xl border border-slate-800 bg-slate-900/60 backdrop-blur px-5 py-2">
-              <p className="text-xs text-gray-400">AI Status</p>
-              <div className="mt-1 flex items-center gap-2">
-                <FaCircle className={`text-[10px] animate-pulse ${isAnalyzing ? "text-yellow-400" : "text-emerald-400"}`} />
-                <span className={`text-sm font-semibold ${isAnalyzing ? "text-yellow-400" : "text-emerald-400"}`}>
-                  {isAnalyzing ? "Analyzing..." : "Ready"}
-                </span>
-              </div>
-            </div>
-
-            <div className="min-w-[150px] rounded-xl border border-slate-800 bg-slate-900/60 backdrop-blur px-5 py-2">
-              <p className="text-xs text-gray-400">Interview Time</p>
-              <p className="mt-1 text-xl font-bold font-mono text-cyan-400">{formatTime()}</p>
-            </div>
-
+          <div className="flex items-center gap-5">
+            <span className="font-mono text-lg text-slate-300" title="Elapsed time">{formatTime()}</span>
             <button
               onClick={() => setShowExitModal(true)}
-              className="flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 text-gray-400 hover:text-white hover:border-red-500/50 transition duration-200 text-sm font-medium h-full"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-slate-400 hover:bg-slate-900 hover:text-white transition text-sm font-medium"
             >
               <FaArrowLeft className="text-xs" />
-              Exit Interview
+              Exit
             </button>
           </div>
         </div>
 
         {/* ================= MAIN LAYOUT ================= */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 h-0">
-          {/* LEFT PANEL */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur p-5 overflow-y-auto flex flex-col justify-between min-h-0">
-            <div>
-              {mode === "voice" && (
-                <VoiceRecorder onTranscript={handleVoiceTranscript} isAnalyzing={isAnalyzing} />
-              )}
-
-              <div className="mt-4 rounded-xl border border-slate-800/80 bg-slate-950 p-4">
-                <h3 className="mb-4 text-sm font-semibold text-white">Interview Details</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Company</span>
-                    <span className="font-medium text-white">{company}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Interview</span>
-                    <span className="font-medium text-white">{interviewType}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Difficulty</span>
-                    <span className="font-medium text-white">{difficulty}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Mode</span>
-                    <span className="font-medium text-white capitalize">{mode}</span>
-                  </div>
-                  <div className="pt-2">
-                    <div className="mb-2 flex justify-between">
-                      <span className="text-xs text-gray-400">Progress</span>
-                      <span className="text-xs text-white font-medium">
-                        {currentQuestion} / {questionCount}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 transition-all duration-500" style={{ width: `${progress}%` }} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 rounded-xl border border-slate-800/80 bg-slate-950 p-4">
-                <h3 className="mb-3 text-sm font-semibold text-white">AI Engine</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Model</span>
-                    <span className="text-sm text-cyan-400 font-medium">Gemini 2.5</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Speech</span>
-                    <span className="text-sm text-green-400 font-medium">Browser voice</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Evaluation</span>
-                    <span className="text-sm text-yellow-400 font-medium">Live</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Emotion AI</span>
-                    <span className="text-sm text-purple-400 font-medium">Coming Soon</span>
-                  </div>
-                </div>
-              </div>
+        <div className={`flex-1 min-h-0 grid grid-cols-1 gap-6 h-0 ${mode === "voice" ? "lg:grid-cols-[320px_1fr]" : "max-w-4xl w-full mx-auto"}`}>
+          {/* Voice controls only when answering by voice */}
+          {mode === "voice" && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-5 overflow-y-auto min-h-0">
+              <VoiceRecorder onTranscript={handleVoiceTranscript} isAnalyzing={isAnalyzing} />
             </div>
-            <div className="mt-6 text-center border-t border-slate-800/60 pt-4 px-2">
-              <p className="text-[11px] text-gray-500 leading-relaxed">
-                AI Interview in Progress • Your responses are evaluated securely.
-              </p>
-            </div>
-          </div>
+          )}
 
           {/* CHAT PANEL */}
           <div className="flex min-h-0 flex-col overflow-hidden h-full">

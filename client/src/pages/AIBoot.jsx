@@ -41,7 +41,7 @@ function AIBoot() {
   }, [step, navigate]);
 
   return (
-    <div className="relative h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-black flex items-center justify-center select-none">
+    <div className="relative h-screen overflow-hidden bg-slate-950 flex items-center justify-center select-none">
 
       {/* Background Ambient Glow */}
       <motion.div

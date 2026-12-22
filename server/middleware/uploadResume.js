@@ -1,6 +1,7 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import crypto from "crypto";
 
 // Create uploads/resumes folder if it doesn't exist
 const uploadPath = "uploads/resumes";
@@ -16,10 +17,8 @@ const storage = multer.diskStorage({
   },
 
   filename: (req, file, cb) => {
-    const uniqueName =
-      Date.now() +
-      "-" +
-      Math.round(Math.random() * 1e9);
+    // Unguessable name: /uploads is served publicly, so the URL itself is the secret
+    const uniqueName = crypto.randomUUID();
 
     cb(
       null,

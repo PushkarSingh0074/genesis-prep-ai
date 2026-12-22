@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
-import { FaHistory, FaEye, FaDownload, FaTrash, FaFileAlt, FaFilter, FaTimes } from "react-icons/fa";
+import { FaEye, FaDownload, FaTrash, FaFileAlt, FaFilter, FaTimes } from "react-icons/fa";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
@@ -127,7 +127,7 @@ function History() {
 
   if (loading) {
     return (
-      <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black overflow-hidden animate-pulse">
+      <div className="flex h-screen bg-slate-950 overflow-hidden animate-pulse">
         <div className="w-64 h-full bg-slate-950/40 border-r border-slate-900 hidden md:block" />
         <div className="flex-1 flex flex-col p-8 space-y-8 overflow-y-auto">
           <div className="flex justify-between items-center">
@@ -144,7 +144,7 @@ function History() {
   }
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+    <div className="flex h-screen bg-slate-950">
       <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 

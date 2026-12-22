@@ -43,7 +43,7 @@ function InterviewMode() {
   }, []);
 
   return (
-    <div className="relative h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-black flex flex-col justify-center items-center">
+    <div className="relative h-screen overflow-hidden bg-slate-950 flex flex-col justify-center items-center">
       <div className="absolute top-8 left-8 z-20">
         <motion.button
           initial={{ opacity: 0, x: -20 }}

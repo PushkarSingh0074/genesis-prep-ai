@@ -7,6 +7,11 @@ import toast from "react-hot-toast";
 import MessageBubble from "./MessageBubble";
 import InputBox from "./InputBox";
 
+const RATES = { Slow: 0.8, Normal: 1.0, Fast: 1.25 };
+const readSettings = () => {
+  try { return JSON.parse(localStorage.getItem("settings")) || {}; } catch { return {}; }
+};
+
 function ChatWindow({
   interview,
   mode = "voice",
@@ -38,8 +43,10 @@ function ChatWindow({
 
   // Persistent Speech Configuration States
   const [selectedVoiceName, setSelectedVoiceName] = useState(() => localStorage.getItem("speech_voice") || "");
-  const [speechVolume, setSpeechVolume] = useState(() => parseFloat(localStorage.getItem("speech_volume") ?? "1.0"));
-  const [speechRate, setSpeechRate] = useState(() => parseFloat(localStorage.getItem("speech_rate") ?? "1.0"));
+  // Volume / speed / auto-read come from the Settings page so that page actually does something
+  const [speechVolume, setSpeechVolume] = useState(() => (readSettings().volume ?? 80) / 100);
+  const [speechRate, setSpeechRate] = useState(() => RATES[readSettings().speed] ?? 1.0);
+  const autoRead = readSettings().autoRead !== false;
   const [speechPitch, setSpeechPitch] = useState(() => parseFloat(localStorage.getItem("speech_pitch") ?? "1.0"));
 
   const isSendingRef = useRef(false);
@@ -54,8 +61,6 @@ function ChatWindow({
   const progress = questions.length > 0 ? Math.min(((currentQuestion + 1) / questions.length) * 100, 100) : 0;
 
   // Sync state parameters with persistent storage
-  useEffect(() => { localStorage.setItem("speech_volume", speechVolume); }, [speechVolume]);
-  useEffect(() => { localStorage.setItem("speech_rate", speechRate); }, [speechRate]);
   useEffect(() => { localStorage.setItem("speech_pitch", speechPitch); }, [speechPitch]);
   useEffect(() => { localStorage.setItem("speech_voice", selectedVoiceName); }, [selectedVoiceName]);
 
@@ -179,6 +184,7 @@ function ChatWindow({
     }
 
     initialQuestionSpoken.current = true;
+    if (!autoRead) return; // user turned off auto-read in Settings: just show the text
     setAiState("speaking");
     
     requestAnimationFrame(() => {
@@ -197,7 +203,7 @@ function ChatWindow({
     
     setMessages((prev) => [...prev, { sender: "AI", text: questionText }]);
 
-    if (mode === "voice") {
+    if (mode === "voice" && autoRead) {
       requestAnimationFrame(() => {
         speak(questionText);
       });
@@ -276,7 +282,7 @@ function ChatWindow({
   }, [messages, aiState]);
 
   return (
-    <div className="flex flex-col h-full rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden min-h-0 relative">
+    <div className="flex flex-col h-full rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden min-h-0 relative">
       
       {/* Header Container Area */}
       <div className="border-b border-slate-800 px-6 py-4 flex-shrink-0 bg-slate-900 z-10">
@@ -320,7 +326,7 @@ function ChatWindow({
           </div>
 
           <div className="text-right">
-            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${aiState === "thinking" ? "bg-yellow-500/20 text-yellow-300" : aiState === "speaking" ? "bg-cyan-500/20 text-cyan-300" : "bg-emerald-500/20 text-emerald-400"}`}>
+            <div className={`${aiState === "ready" ? "hidden" : "inline-flex"} items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${aiState === "thinking" ? "bg-yellow-500/20 text-yellow-300" : aiState === "speaking" ? "bg-cyan-500/20 text-cyan-300" : "bg-emerald-500/20 text-emerald-400"}`}>
               <FaCheckCircle />
               {aiState === "thinking" ? "Analyzing..." : aiState === "speaking" ? "Speaking..." : "Ready"}
             </div>
@@ -378,10 +384,6 @@ function ChatWindow({
 
         {/* Progress Tracker */}
         <div className="mt-4">
-          <div className="flex justify-between text-[11px] text-gray-400 mb-1">
-            <span>Interview Progress</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 transition-all duration-700" style={{ width: `${progress}%` }} />
           </div>
@@ -438,36 +440,10 @@ function ChatWindow({
 
       {/* Input / Control Footer Panel */}
       <div className="border-t border-slate-800 bg-slate-900 flex-shrink-0">
-        {mode === "voice" && (
-          <div className="px-6 pt-3">
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-slate-800" />
-              <span className="text-[10px] uppercase tracking-[0.25em] text-gray-500">OR</span>
-              <div className="flex-1 h-px bg-slate-800" />
-            </div>
-            <div className="text-center mt-2">
-              <p className="text-xs text-gray-400">
-                You can type your answer below anytime.
-              </p>
-            </div>
-          </div>
-        )}
-
         <div className="p-4">
-          <InputBox sendMessage={sendMessage} disabled={aiState !== "ready" || isSendingRef.current} />
+          <InputBox sendMessage={sendMessage} disabled={aiState !== "ready"} />
         </div>
 
-        <div className="border-t border-slate-800 px-5 py-2.5 flex justify-between items-center text-[11px]">
-          <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${aiState === "ready" ? "bg-emerald-400" : aiState === "thinking" ? "bg-yellow-400" : "bg-cyan-400"}`} />
-            <span className="text-gray-400">
-              {aiState === "ready" ? "Waiting for your response" : aiState === "thinking" ? "Evaluating your answer" : "AI is speaking"}
-            </span>
-          </div>
-          <span className="text-gray-500">
-            {messages.filter((m) => m.sender === "You").length} Responses Submitted
-          </span>
-        </div>
       </div>
 
     </div>

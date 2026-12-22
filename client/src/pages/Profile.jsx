@@ -7,31 +7,7 @@ import toast, { Toaster } from "react-hot-toast";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 
-import {
-  FaUser,
-  FaEnvelope,
-  FaUpload,
-  FaFilePdf,
-  FaCalendarAlt,
-  FaCheckCircle,
-  FaExclamationTriangle,
-  FaArrowUp,
-  FaStar,
-  FaGraduationCap,
-  FaLayerGroup,
-  FaChartBar,
-  FaShieldAlt,
-  FaCloud,
-  FaCrown,
-  FaLink,
-  FaPhone,
-  FaTimes,
-  FaHistory,
-  FaRobot,
-  FaLightbulb,
-  FaTrashAlt,
-  FaExternalLinkAlt
-} from "react-icons/fa";
+import { FaEnvelope, FaUpload, FaFilePdf, FaCalendarAlt, FaArrowUp, FaStar, FaLayerGroup, FaChartBar, FaShieldAlt, FaCloud, FaCrown, FaLink, FaPhone, FaTimes, FaHistory, FaRobot, FaLightbulb, FaExternalLinkAlt } from "react-icons/fa";
 
 const getAtsInterpretation = (score) => {
   if (score >= 85) return { label: "Excellent Alignment", color: "text-emerald-400" };
@@ -188,16 +164,7 @@ function Profile() {
       })).sort((a, b) => b.score - a.score);
     }
 
-    const baseAts = resumeAnalysis?.atsScore || 75;
-    return [
-      { company: "Microsoft", multiplier: 0.99 },
-      { company: "Amazon", multiplier: 0.98 },
-      { company: "Google", multiplier: 0.96 },
-      { company: "Adobe", multiplier: 0.94 }
-    ].map(corp => ({
-      company: corp.company,
-      score: Math.min(Math.round(baseAts * corp.multiplier), 100)
-    })).sort((a, b) => b.score - a.score);
+    return []; // no resume analysed yet: show nothing rather than invented match scores
   }, [resumeAnalysis]);
 
   const openPdfAsset = (asset) => {
@@ -344,7 +311,7 @@ function Profile() {
   }
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-black select-none text-white overflow-hidden">
+    <div className="flex h-screen bg-slate-950 select-none text-white overflow-hidden">
       <Toaster position="top-right" reverseOrder={false} />
       <Sidebar />
 
@@ -365,10 +332,7 @@ function Profile() {
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
             
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl flex flex-col sm:flex-row items-center gap-6 relative overflow-hidden">
-              <div className="absolute top-4 right-4 flex items-center gap-1 bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 rounded-full text-xs font-bold text-yellow-400 tracking-wider">
-                <FaCrown className="text-[10px]" /> PREMIUM ACCT
-              </div>
-              
+
               <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-purple-600 flex items-center justify-center font-bold font-mono text-3xl shadow-xl text-white border-2 border-slate-800">
                 {user?.name ? user.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0,2) : "UI"}
               </div>
@@ -427,8 +391,8 @@ function Profile() {
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <h2 className="text-xl font-bold tracking-tight text-white">📄 Core Resume Engine</h2>
-                    <p className="text-gray-400 text-xs mt-1">Upload a background blueprint vector to populate diagnostic profiles.</p>
+                    <h2 className="text-xl font-bold tracking-tight text-white">Resume</h2>
+                    <p className="text-gray-400 text-xs mt-1">Upload your resume (PDF) to get an ATS score and tailored interview questions.</p>
                   </div>
                   {resumeAnalysis && (
                     <div className="px-3.5 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-xs font-bold text-cyan-400 uppercase tracking-wide">
@@ -565,7 +529,7 @@ function Profile() {
             <div className="space-y-6">
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
                 <div className="flex justify-between items-center text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  <span>Pipeline Verification</span>
+                  <span>Profile completion</span>
                   <span className="font-mono text-cyan-400">{profileCompletionDetails.percentage}%</span>
                 </div>
                 <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
@@ -575,28 +539,27 @@ function Profile() {
                   ⚡ {profileCompletionDetails.filled} / {profileCompletionDetails.total} fields completed
                 </p>
                 <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-gray-500 pt-1 font-medium">
-                  <div className={user?.name ? "text-emerald-400" : ""}>✓ Name String</div>
-                  <div className={user?.phone ? "text-emerald-400" : ""}>✓ Verified Phone</div>
-                  <div className={user?.github ? "text-emerald-400" : ""}>✓ Github Node</div>
-                  <div className={resumeAnalysis ? "text-emerald-400" : ""}>✓ Resume Vector</div>
+                  <div className={user?.name ? "text-emerald-400" : ""}>✓ Name</div>
+                  <div className={user?.phone ? "text-emerald-400" : ""}>✓ Phone</div>
+                  <div className={user?.github ? "text-emerald-400" : ""}>✓ GitHub</div>
+                  <div className={resumeAnalysis ? "text-emerald-400" : ""}>✓ Resume</div>
                 </div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-                <div className="flex justify-between items-center">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Hiring Readiness</h4>
-                  <span className="text-xs font-extrabold font-mono text-emerald-400">{resumeAnalysis?.atsScore || 75}%</span>
+              {resumeAnalysis && (
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                  <div className="flex justify-between items-center">
+                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Resume ATS score</h4>
+                    <span className="text-xs font-extrabold font-mono text-emerald-400">{resumeAnalysis.atsScore ?? 0}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-500" style={{ width: `${resumeAnalysis.atsScore ?? 0}%` }} />
+                  </div>
                 </div>
-                <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500" style={{ width: `${resumeAnalysis?.atsScore || 75}%` }} />
-                </div>
-                <p className="text-[10px] text-slate-400 leading-normal">
-                  Status: <span className="text-cyan-400 font-bold">Ready for Tier-1 Product Tech Platforms</span> based on verified metric aggregates.
-                </p>
-              </div>
+              )}
 
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">AI Enterprise Alignment</h4>
+              <div className={`${computedCorporateMatching.length ? "" : "hidden"} bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3`}>
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Company match</h4>
                 <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                   {computedCorporateMatching.map((corp, index) => (
                     <div key={index} className="flex justify-between items-center bg-slate-950 border border-slate-900 px-3 py-2 rounded-xl">
@@ -673,18 +636,13 @@ function Profile() {
               </div>
               <div className="space-y-4 flex-1">
                 <div>
-                  <h3 className="text-lg font-bold text-white">AI Career Co Pilot</h3>
-                  <p className="text-xs text-gray-400 mt-0.5">Real-time predictive pipeline recommendations mapped from systemic telemetry indices.</p>
+                  <h3 className="text-lg font-bold text-white">Suggestions</h3>
+                  <p className="text-xs text-gray-400 mt-0.5">Based on your latest resume analysis. Upload a resume to get tailored tips.</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                   {(resumeAnalysis?.recommendations && resumeAnalysis.recommendations.length > 0
                     ? resumeAnalysis.recommendations
-                    : [
-                        "Prioritize expanding systemic knowledge loops around DBMS, transactional boundaries, and normalization paradigms.",
-                        "Integrate an active containerized deployment record (Docker/K8s) into core experience streams to clear premium corporate benchmarks.",
-                        "Refactor profile background summary blocks to emphasize high-throughput load calculations (+5 predicted ATS boost).",
-                        "Schedule targeted Mock HR Practice sessions to balance technical dominance with communication metrics."
-                      ]
+                    : []
                   ).map((tip, index) => (
                     <div key={index} className="flex gap-2.5 bg-slate-950/60 border border-slate-900 p-3 rounded-xl text-xs text-gray-300 leading-relaxed font-medium">
                       <FaLightbulb className="text-yellow-400 text-xs flex-shrink-0 mt-0.5" />

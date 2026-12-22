@@ -331,6 +331,29 @@ function Results() {
           })}
         </motion.div>
 
+        {/* MEASURED SPEECH (counted in code, separate from AI scores) */}
+        {result?.speech && (
+          <div className="glass rounded-3xl p-7 mt-10">
+            <h2 className="text-xl font-bold text-white">How you spoke</h2>
+            <p className="text-sm text-gray-400 mt-1 mb-5">
+              Measured from your voice, not scored by the AI. Filler words only counts what the browser wrote down, which often leaves out "um" and "uh".
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                ["Pace", result.speech.avgWpm ? `${result.speech.avgWpm} words/min` : "Too short to tell"],
+                ["Filler words", result.speech.fillerCount],
+                ["Pauses over 1.5s", result.speech.pauseCount],
+                ["Longest pause", `${result.speech.longestPauseSec}s`],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-2xl border border-slate-800/70 p-4">
+                  <p className="text-xs uppercase tracking-wide text-gray-400">{label}</p>
+                  <p className="text-xl font-semibold text-white mt-1">{value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* EXTRACTED STRENGTHS & IMPROVEMENTS */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}

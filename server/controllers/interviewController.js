@@ -4,6 +4,7 @@ import Notification from "../models/Notification.js";
 import User from "../models/User.js";
 import Resume from "../models/Resume.js";
 import mongoose from "mongoose";
+import { computeSpeechMetrics, summarizeSpeech } from "../utils/speechMetrics.js";
 
 import {
   generateQuestions,
@@ -92,6 +93,7 @@ export const submitAnswer = async (req, res) => {
       questionIndex,
       answer,
       duration,
+      speech,
     } = req.body;
 
     if (typeof answer !== "string" || !answer.trim()) {
@@ -142,6 +144,8 @@ export const submitAnswer = async (req, res) => {
     currentQuestion.problemSolving = result.problemSolving || 0;
     currentQuestion.strengths = result.strengths || [];
     currentQuestion.improvements = result.improvements || [];
+    // Voice interviews only: measured from the transcript and timing, kept apart from the AI scores
+    currentQuestion.speech = interview.mode === "voice" ? computeSpeechMetrics(answer, speech) : null;
 
     await interview.save();
 
@@ -187,6 +191,8 @@ export const submitAnswer = async (req, res) => {
       interview.problemSolving = Math.round(
         totalProblemSolving / interview.questions.length
       );
+
+      interview.speech = summarizeSpeech(interview.questions.map((q) => q.speech));
 
       interview.completed = true;
       interview.status = "completed";
@@ -299,6 +305,7 @@ export const submitAnswer = async (req, res) => {
       success: true,
       completed,
       result,
+      speech: currentQuestion.speech,
       overallScore: interview.overallScore,
     });
 

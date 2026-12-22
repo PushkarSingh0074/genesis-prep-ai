@@ -9,7 +9,7 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 | 3 | One retry policy with a total time limit | done |
 | 4 | Migrate Gemini SDK | done |
 | 5 | Tests and GitHub Actions | done (CI not yet run on GitHub) |
-| 6 | Voice metrics measured in code | todo |
+| 6 | Voice metrics measured in code | done |
 | 7 | Eval set and comparison script | todo |
 | 8 | README fixes | todo |
 
@@ -44,3 +44,9 @@ Work through the 8-step hardening list. One commit per step. Nothing is deployed
 - Step 1-3 tests were added in their own steps so each commit was checked.
 - First run downloads a mongod binary (a few minutes); later runs take about 20 s.
 - `.github/workflows/test.yml` runs `npm ci` and `npm test` on push and PRs. It has not run on GitHub yet because that needs a push (which deploys on Render), so I am waiting for your go-ahead.
+
+## Step 6 notes
+
+- The browser records when speech-recognition results arrive. A gap of 1.5 s or more between results counts as a pause. The server counts words and filler words from the transcript, computes words/min, and stores it on the question (`speech`) and as a summary on the interview.
+- Shown separately: a line in the chat feedback ("Measured from your voice (not AI scored)") and a "How you spoke" card on the Results page. Never mixed into the AI scores. Typed answers get no measurement.
+- Limits, stated in the UI text and code: Chrome often removes "um"/"uh" before we see the transcript, so the filler count undercounts; "like" is not counted because it is often not a filler; pace starts at the first result, so it is approximate; edited transcripts are measured as sent. Not tested with a real microphone (the test browser has none).

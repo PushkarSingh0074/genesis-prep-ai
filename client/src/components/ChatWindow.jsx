@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { takeTiming, speechLine } from "../utils/speechTiming";
 import { useNavigate } from "react-router-dom";
 import { FaRobot, FaCheckCircle, FaCog, FaVolumeUp, FaTachometerAlt, FaArrowsAltV, FaRedo } from "react-icons/fa";
 import axios from "axios";
@@ -226,7 +227,7 @@ function ChatWindow({
       const token = localStorage.getItem("token");
       const response = await axios.post(
         `${import.meta.env.VITE_API_URL}/api/interview/answer`,
-        { interviewId, questionIndex: currentQuestion, answer: text, duration },
+        { interviewId, questionIndex: currentQuestion, answer: text, duration, speech: mode === "voice" ? takeTiming() : undefined },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -235,7 +236,9 @@ function ChatWindow({
         ...prev,
         {
           sender: "AI",
-          text: `Feedback\n\n⭐ Score: ${result.score}/100\n\n${result.feedback}`,
+          text: `Feedback\n\n⭐ Score: ${result.score}/100\n\n${result.feedback}${
+            response.data.speech ? `\n\n🎙 Measured from your voice (not AI scored): ${speechLine(response.data.speech)}` : ""
+          }`,
         },
       ]);
 

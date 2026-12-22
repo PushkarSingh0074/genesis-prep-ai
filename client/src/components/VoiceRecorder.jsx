@@ -7,6 +7,7 @@ import {
 } from "react-icons/fa";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
+import { startTiming, markSpeech } from "../utils/speechTiming";
 
 function VoiceRecorder({
   onTranscript,
@@ -73,10 +74,12 @@ function VoiceRecorder({
       recognition.interimResults = true;
 
       setTranscript("");
+      startTiming();
       setIsListening(true);
 
       // Iterates over new speech phrases starting from event.resultIndex
       recognition.onresult = (event) => {
+        markSpeech();
         let text = "";
         
         for (let i = event.resultIndex; i < event.results.length; i++) {

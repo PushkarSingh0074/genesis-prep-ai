@@ -81,6 +81,8 @@ const interviewSchema = new mongoose.Schema(
             type: String,
           },
         ],
+        // Measured in code from the voice answer (not AI scores). Null for typed answers.
+        speech: { type: mongoose.Schema.Types.Mixed, default: null },
       },
     ],
 
@@ -123,6 +125,9 @@ const interviewSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    // Summary of the per-answer speech measurements (voice mode only)
+    speech: { type: mongoose.Schema.Types.Mixed, default: null },
 
     completed: {
       type: Boolean,

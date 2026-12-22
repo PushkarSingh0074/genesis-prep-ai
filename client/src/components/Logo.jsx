@@ -2,7 +2,7 @@ import { useId } from "react";
 
 // A ringed planet with a moon. The surface bands drift (planet "revolves") and the moon orbits the ring.
 // The moon is drawn twice, clipped to the half of the ring in front of / behind the planet, so it passes correctly behind it.
-export function Planet({ size = 220, animated = true, className = "" }) {
+export function Planet({ size = 220, animated = true, tight = true, className = "" }) {
   const id = useId().replace(/:/g, "");
   const ringBack = "M10 200 A190 52 0 0 1 390 200";
   const ringFront = "M10 200 A190 52 0 0 0 390 200";
@@ -15,13 +15,13 @@ export function Planet({ size = 220, animated = true, className = "" }) {
   );
 
   return (
-    <svg width={size} height={size} viewBox="0 0 400 400" className={className} role="img" aria-label="Genesis planet">
+    <svg width={size} height={tight ? size * 0.575 : size} viewBox={tight ? "0 85 400 230" : "0 0 400 400"} className={className} role="img" aria-label="Genesis planet">
       <defs>
         <radialGradient id={`${id}p`} cx="35%" cy="30%" r="80%">
-          <stop offset="0" stopColor="#a5f3fc" />
-          <stop offset="0.35" stopColor="#22d3ee" />
-          <stop offset="0.7" stopColor="#2563eb" />
-          <stop offset="1" stopColor="#1e1b4b" />
+          <stop offset="0" stopColor="#f0f9ff" />
+          <stop offset="0.35" stopColor="#7dd3fc" />
+          <stop offset="0.7" stopColor="#60a5fa" />
+          <stop offset="1" stopColor="#1e293b" />
         </radialGradient>
         <radialGradient id={`${id}m`} cx="35%" cy="30%" r="80%">
           <stop offset="0" stopColor="#fff" />
@@ -56,7 +56,7 @@ export function Planet({ size = 220, animated = true, className = "" }) {
             {[0, 1, 2].map((k) => (
               <g key={k} transform={`translate(${k * 180} 0)`}>
                 <ellipse cx="90" cy="168" rx="120" ry="9" fill="#fff" opacity="0.5" />
-                <ellipse cx="130" cy="205" rx="120" ry="14" fill="#1e3a8a" opacity="0.6" />
+                <ellipse cx="130" cy="205" rx="120" ry="14" fill="#3b82f6" opacity="0.5" />
                 <ellipse cx="60" cy="238" rx="120" ry="8" fill="#fff" opacity="0.4" />
               </g>
             ))}
@@ -64,7 +64,7 @@ export function Planet({ size = 220, animated = true, className = "" }) {
         </g>
         <circle cx="200" cy="200" r="90" fill="none" stroke="#fff" strokeOpacity="0.15" />
         {/* terminator shadow */}
-        <circle cx="200" cy="200" r="90" fill="#020617" opacity="0.35" clipPath={`url(#${id}c)`} transform="translate(34 24)" />
+        <circle className="planet-shade" cx="200" cy="200" r="90" fill="#020617" opacity="0.35" clipPath={`url(#${id}c)`} transform="translate(34 24)" />
 
         {/* front half of ring + moon in front of the planet */}
         <path d={ringFront} fill="none" stroke={`url(#${id}r)`} strokeWidth="10" />
@@ -76,7 +76,7 @@ export function Planet({ size = 220, animated = true, className = "" }) {
 }
 
 export function LogoMark({ size = 36 }) {
-  return <Planet size={size} animated={size > 30} />;
+  return <Planet size={size} animated={size > 30} tight={false} />;
 }
 
 export default function Logo({ size = 38, text = true, className = "" }) {

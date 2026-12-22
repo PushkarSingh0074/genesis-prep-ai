@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FaMicrophone, FaFileAlt, FaChartLine, FaBolt, FaBuilding, FaFilePdf } from "react-icons/fa";
 import Logo, { Planet } from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 // Random but fixed per page load, so stars do not jump when the component re-renders
 const r = (min, max) => min + Math.random() * (max - min);
@@ -50,7 +51,7 @@ function RotatingWord() {
 
 export default function WelcomeScreen() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#020617] text-white">
+    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 text-white">
       {/* Space backdrop */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden">
         <div className="absolute -left-40 top-20 h-[520px] w-[520px] rounded-full bg-cyan-500/15 blur-[130px]" style={{ animation: "drift 16s ease-in-out infinite" }} />
@@ -65,7 +66,8 @@ export default function WelcomeScreen() {
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Logo />
-        <nav className="flex items-center gap-2 sm:gap-3">
+        <nav className="flex items-center gap-1 sm:gap-3">
+          <ThemeToggle />
           <Link to="/login" className="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium text-slate-300 transition hover:text-white">Sign in</Link>
           <Link to="/register" className="whitespace-nowrap rounded-xl bg-cyan-400 px-3.5 py-2 text-sm font-semibold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.35)] transition hover:bg-cyan-300">Get started</Link>
         </nav>
@@ -75,7 +77,7 @@ export default function WelcomeScreen() {
         {/* HERO */}
         <section className="flex flex-col items-center pb-20 pt-6 text-center sm:pt-10">
           <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: "easeOut" }} style={{ animation: "floaty 7s ease-in-out infinite" }}>
-            <Planet size={300} className="h-[240px] w-[240px] sm:h-[340px] sm:w-[340px]" />
+            <Planet size={460} className="h-auto w-[300px] sm:w-[460px]" />
           </motion.div>
 
           <motion.h1 {...fade(1)} className="mt-2 text-5xl font-extrabold tracking-tight sm:text-7xl">
@@ -90,7 +92,7 @@ export default function WelcomeScreen() {
           </motion.p>
 
           <motion.div {...fade(4)} className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-            <Link to="/register" className="w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-600 px-9 py-4 font-semibold text-white shadow-[0_0_40px_rgba(34,211,238,0.35)] transition hover:scale-[1.03] hover:brightness-110 sm:w-auto">
+            <Link to="/register" className="w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 px-9 py-4 font-semibold text-white shadow-[0_0_40px_rgba(34,211,238,0.35)] transition hover:scale-[1.03] hover:brightness-110 sm:w-auto">
               Start free
             </Link>
             <Link to="/login" className="w-full rounded-2xl border border-slate-700 bg-slate-900/60 px-9 py-4 font-semibold text-slate-200 backdrop-blur transition hover:border-cyan-400 sm:w-auto">
@@ -142,7 +144,7 @@ export default function WelcomeScreen() {
           <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-cyan-400/20 blur-[90px]" />
           <h2 className="relative text-3xl font-bold sm:text-4xl">Your next interview starts here</h2>
           <p className="relative mx-auto mt-3 max-w-md text-slate-400">Create a free account and run your first mock interview in minutes.</p>
-          <Link to="/register" className="relative mt-8 inline-block rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-600 px-10 py-4 font-semibold text-white shadow-[0_0_40px_rgba(34,211,238,0.3)] transition hover:scale-[1.03]">
+          <Link to="/register" className="relative mt-8 inline-block rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 px-10 py-4 font-semibold text-white shadow-[0_0_40px_rgba(34,211,238,0.3)] transition hover:scale-[1.03]">
             Create free account
           </Link>
         </motion.section>

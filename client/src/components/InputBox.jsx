@@ -125,7 +125,7 @@ function InputBox({ sendMessage, disabled = false }) {
 
             ${
               text.trim() && !disabled && !isSending
-                ? "bg-gradient-to-r from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/30"
+                ? "bg-gradient-to-r from-cyan-500 to-sky-400 shadow-lg shadow-cyan-500/30"
                 : "bg-slate-800 border border-slate-700 opacity-50 cursor-not-allowed"
             }
           `}

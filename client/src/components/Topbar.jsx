@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 import NotificationDropdown from "./NotificationDropdown";
 
+import ThemeToggle from "./ThemeToggle";
 function Topbar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -229,6 +230,7 @@ function Topbar() {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         {/* Streak: small chip, only when there is one */}
         {(userData.currentStreak || 0) > 0 && (
           <div className="flex items-center gap-1.5 text-sm font-medium text-orange-300" title="Day streak">

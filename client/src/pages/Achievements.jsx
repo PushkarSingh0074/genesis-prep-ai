@@ -106,9 +106,9 @@ function Achievements() {
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <h2 className="text-xl font-bold text-white">Dashboard Overview</h2>
+                  <h2 className="text-xl font-bold text-white">Your progress</h2>
                   <p className="mt-1 text-xs text-gray-400">
-                    Review your total aggregate milestone telemetry fields.
+                    Complete interviews and hit milestones to level up.
                   </p>
                 </div>
 
@@ -122,7 +122,7 @@ function Achievements() {
 
               <div className="mt-6 h-3 w-full overflow-hidden rounded-full bg-slate-800">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 transition-all duration-700"
                   style={{
                     width: `${Math.min((totalXP / nextLevelXP) * 100, 100)}%`,
                   }}
@@ -151,7 +151,7 @@ function Achievements() {
 
             <div className="space-y-4">
               <h2 className="text-xl font-bold tracking-wide text-white">
-                Unlocked & Pending Milestones
+                Milestones
               </h2>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -217,7 +217,7 @@ function Achievements() {
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
                               isItemUnlocked
-                                ? "bg-gradient-to-r from-cyan-500 to-blue-500"
+                                ? "bg-gradient-to-r from-cyan-500 to-sky-400"
                                 : "bg-slate-800"
                             }`}
                             style={{ width: `${cardProgressRatio}%` }}

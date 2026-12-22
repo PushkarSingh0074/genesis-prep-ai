@@ -8,6 +8,8 @@ import RecentSession from "../components/RecentSession";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 import { motion } from "framer-motion";
+import { FaClipboardCheck, FaChartLine, FaTrophy } from "react-icons/fa";
+import { Planet } from "../components/Logo";
 
 function Home() {
   const navigate = useNavigate();
@@ -146,45 +148,62 @@ function Home() {
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="mx-auto w-full max-w-5xl space-y-10"
           >
-            {/* Hero: one message, one main action */}
-            <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm text-slate-500">{dynamicGreeting}</p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                  Welcome back, {firstName}
-                </h1>
-                <p className="mt-2 max-w-md text-slate-400">
-                  {metrics?.totalInterviews > 0
-                    ? "Pick up where you left off and keep improving."
-                    : "Take your first mock interview and get instant feedback."}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate("/profile")}
-                  className="rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-slate-900 hover:text-white"
-                >
-                  Upload resume
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/interview-mode")}
-                  className="rounded-xl bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 active:scale-[0.98]"
-                >
-                  Start interview
-                </button>
+            {/* Hero */}
+            <section className="glass relative overflow-hidden rounded-3xl p-6 sm:p-9">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/15 blur-[90px]" />
+              <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-violet-500/15 blur-[90px]" />
+              <div className="relative flex items-center justify-between gap-6">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-cyan-300">{dynamicGreeting}</p>
+                  <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                    Welcome back, <span className="text-shimmer">{firstName}</span>
+                  </h1>
+                  <p className="mt-3 max-w-md text-slate-400">
+                    {metrics?.totalInterviews > 0
+                      ? "Pick up where you left off and keep improving."
+                      : "Take your first mock interview and get instant feedback."}
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigate("/interview-mode")}
+                      className="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-7 py-3 text-sm font-semibold text-white shadow-[0_0_30px_rgba(34,211,238,0.3)] transition hover:scale-[1.03] hover:brightness-110 active:scale-[0.98]"
+                    >
+                      Start interview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/profile")}
+                      className="rounded-xl border border-slate-700 bg-slate-900/50 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-cyan-400"
+                    >
+                      Upload resume
+                    </button>
+                  </div>
+                </div>
+                <div className="hidden shrink-0 md:block" style={{ animation: "floaty 7s ease-in-out infinite" }}>
+                  <Planet size={300} />
+                </div>
               </div>
             </section>
 
-            {/* Stats: one quiet strip instead of four cards */}
-            <section className="grid grid-cols-3 divide-x divide-slate-800 rounded-2xl border border-slate-800 bg-slate-900/40">
-              {stats.map((st) => (
-                <div key={st.label} className="px-6 py-5">
-                  <p className="text-sm text-slate-500">{st.label}</p>
-                  <p className="mt-1 text-3xl font-semibold tracking-tight text-white">{st.value}</p>
-                </div>
+            {/* Stats */}
+            <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {stats.map((st, i) => (
+                <motion.div
+                  key={st.label}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 + i * 0.08 }}
+                  className="glass flex items-center gap-4 rounded-2xl p-5"
+                >
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl ${["bg-cyan-400/10 text-cyan-300", "bg-violet-400/10 text-violet-300", "bg-amber-400/10 text-amber-300"][i]}`}>
+                    {[<FaClipboardCheck key="a" />, <FaChartLine key="b" />, <FaTrophy key="c" />][i]}
+                  </span>
+                  <div>
+                    <p className="text-sm text-slate-400">{st.label}</p>
+                    <p className="text-3xl font-bold tracking-tight text-white">{st.value}</p>
+                  </div>
+                </motion.div>
               ))}
             </section>
 

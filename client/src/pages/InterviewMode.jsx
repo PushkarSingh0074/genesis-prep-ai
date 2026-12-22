@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FaMicrophone, FaKeyboard, FaArrowLeft } from "react-icons/fa";
-import AICore from "../components/AICore/AICore";
+import { Planet } from "../components/Logo";
 
 function InterviewMode() {
   const navigate = useNavigate();
@@ -78,7 +78,7 @@ function InterviewMode() {
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 120 }}
       >
-        <AICore size={typeof window !== "undefined" && window.innerWidth < 640 ? 130 : 230} state="idle" />
+        <Planet size={typeof window !== "undefined" && window.innerWidth < 640 ? 280 : 400} />
       </motion.div>
 
       <motion.h1
@@ -87,7 +87,7 @@ function InterviewMode() {
         transition={{ delay: 0.4 }}
         className="text-white text-3xl sm:text-5xl font-bold mt-6 sm:mt-10"
       >
-        Choose Interview Mode
+        Choose your <span className="text-shimmer">interview mode</span>
       </motion.h1>
 
       <motion.p
@@ -124,7 +124,7 @@ function InterviewMode() {
           onClick={() => selectMode("voice")}
           className="cursor-pointer bg-slate-900 border border-cyan-500 rounded-3xl p-8 w-full max-w-xs sm:w-80 shadow-xl hover:shadow-cyan-500/20 transition-shadow duration-150 will-change-transform focus:outline-none focus:ring-2 focus:ring-cyan-400"
         >
-          <div className="w-20 h-20 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center mx-auto">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 flex items-center justify-center mx-auto">
             <FaMicrophone className="text-white text-3xl" />
           </div>
 

@@ -230,14 +230,14 @@ function Results() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-slate-950 rounded-2xl p-5 border border-slate-900">
-                  <p className="text-gray-500 text-xs uppercase tracking-wider">Company Context</p>
+                  <p className="text-gray-500 text-xs uppercase tracking-wider">Company</p>
                   <h3 className="text-white text-xl font-semibold mt-2">
                     {result?.company || "N/A"}
                   </h3>
                 </div>
 
                 <div className="bg-slate-950 rounded-2xl p-5 border border-slate-900">
-                  <p className="text-gray-500 text-xs uppercase tracking-wider">Interview Track</p>
+                  <p className="text-gray-500 text-xs uppercase tracking-wider">Track</p>
                   <h3 className="text-white text-xl font-semibold mt-2">
                     {result?.interviewType || "N/A"}
                   </h3>
@@ -425,7 +425,7 @@ function Results() {
               whileHover={{ scale: 1.02, y: -4 }}
               whileTap={{ scale: 0.98 }}
               onClick={generatePDF}
-              className="rounded-3xl bg-gradient-to-r from-cyan-500 to-blue-600 p-6 text-white shadow-lg shadow-cyan-500/30 transition text-left focus:outline-none"
+              className="rounded-3xl bg-gradient-to-r from-cyan-500 to-sky-400 p-6 text-white shadow-lg shadow-cyan-500/30 transition text-left focus:outline-none"
             >
               <FaDownload className="text-3xl mb-4" />
               <h3 className="font-bold text-lg">Download Report</h3>

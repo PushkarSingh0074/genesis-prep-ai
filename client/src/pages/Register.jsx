@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import Logo from "../components/Logo";
+import AuthShell from "../components/AuthShell";
 function Register() {
   const navigate = useNavigate();
   const { login: authLogin } = useAuth();
@@ -60,15 +61,15 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex justify-center items-center px-6 select-none">
+    <AuthShell>
 
       <motion.form
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleRegister}
-        className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 shadow-2xl"
+        className="glass w-full max-w-md rounded-3xl p-6 sm:p-9"
       >
-        <Link to="/" className="mb-6 flex justify-center"><Logo /></Link>
+        <Link to="/" className="mb-6 flex lg:hidden justify-center"><Logo /></Link>
         <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
           Create Account
         </h1>
@@ -147,7 +148,7 @@ function Register() {
           whileTap={{ scale: 0.98 }}
           disabled={loading}
           type="submit"
-          className="mt-8 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-4 text-white font-bold tracking-wide text-sm shadow-lg hover:shadow-cyan-500/10 transition disabled:opacity-50"
+          className="mt-8 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-sky-400 py-4 text-white font-bold tracking-wide text-sm shadow-lg hover:shadow-cyan-500/10 transition disabled:opacity-50"
         >
           {loading ? "Creating Account..." : "Register Account"}
         </motion.button>
@@ -162,7 +163,7 @@ function Register() {
           </Link>
         </p>
       </motion.form>
-    </div>
+    </AuthShell>
   );
 }
 

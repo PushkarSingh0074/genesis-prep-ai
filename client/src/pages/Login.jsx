@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import Logo from "../components/Logo";
+import AuthShell from "../components/AuthShell";
 function Login() {
   const navigate = useNavigate();
   const { login: authLogin } = useAuth();
@@ -81,15 +82,15 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex justify-center items-center px-6 select-none">
+    <AuthShell>
 
       <motion.form
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleLogin}
-        className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 shadow-2xl"
+        className="glass w-full max-w-md rounded-3xl p-6 sm:p-9"
       >
-        <Link to="/" className="mb-6 flex justify-center"><Logo /></Link>
+        <Link to="/" className="mb-6 flex lg:hidden justify-center"><Logo /></Link>
         <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
           Welcome Back
         </h1>
@@ -156,7 +157,7 @@ function Login() {
           whileTap={{ scale: 0.98 }}
           disabled={loading}
           type="submit"
-          className="mt-8 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-4 text-white font-bold tracking-wide text-sm shadow-lg hover:shadow-cyan-500/10 transition disabled:opacity-50"
+          className="mt-8 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-sky-400 py-4 text-white font-bold tracking-wide text-sm shadow-lg hover:shadow-cyan-500/10 transition disabled:opacity-50"
         >
           {loading ? "Signing In..." : "Log In to Account"}
         </motion.button>
@@ -175,7 +176,7 @@ function Login() {
           <FaArrowRight className="text-cyan-500/60 text-xs animate-pulse" />
         </div>
       </motion.form>
-    </div>
+    </AuthShell>
   );
 }
 

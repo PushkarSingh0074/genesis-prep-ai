@@ -29,10 +29,10 @@ function Choice({ active, onClick, children, className = "" }) {
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
+      className={`rounded-xl border px-4 py-3 text-left text-sm transition-all duration-200 active:scale-[0.97] ${
         active
-          ? "border-cyan-500 bg-cyan-500/10 text-white"
-          : "border-slate-800 bg-slate-900/40 text-slate-400 hover:border-slate-600 hover:text-white"
+          ? "border-cyan-400 bg-gradient-to-br from-cyan-500/20 to-sky-400/10 text-white shadow-[0_0_28px_-6px_rgba(34,211,238,0.55)]"
+          : "border-slate-700/60 bg-slate-900/50 text-slate-400 hover:-translate-y-0.5 hover:border-cyan-500/40 hover:text-white"
       } ${className}`}
     >
       {children}
@@ -43,7 +43,7 @@ function Choice({ active, onClick, children, className = "" }) {
 function Section({ title, children }) {
   return (
     <section>
-      <h2 className="mb-3 text-sm font-medium text-slate-400">{title}</h2>
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-cyan-300/80">{title}</h2>
       {children}
     </section>
   );
@@ -111,7 +111,7 @@ function InterviewOptions() {
           <FaArrowLeft className="text-xs" /> Back
         </button>
 
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Set up your interview</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Set up your <span className="text-shimmer">interview</span></h1>
         <p className="mt-2 text-slate-400">
           {mode === "voice" ? "Voice" : "Text"} interview · about {MINUTES[questions]} minutes
         </p>
@@ -181,7 +181,7 @@ function InterviewOptions() {
           <button
             onClick={startInterview}
             disabled={starting}
-            className="shrink-0 rounded-xl bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 active:scale-[0.98] disabled:opacity-60"
+            className="shrink-0 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-7 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(34,211,238,0.3)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
           >
             {starting ? "Starting…" : "Start interview"}
           </button>

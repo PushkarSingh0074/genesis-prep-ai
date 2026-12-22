@@ -123,7 +123,7 @@ function Analytics() {
             </p>
             <button
               onClick={() => navigate("/interview-options")}
-              className="mt-8 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 font-semibold text-white tracking-wide transition shadow-lg shadow-cyan-500/20"
+              className="mt-8 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-400 hover:from-cyan-500 hover:to-sky-400 font-semibold text-white tracking-wide transition shadow-lg shadow-cyan-500/20"
             >
               Start First Mock Session
             </button>
@@ -172,7 +172,7 @@ function Analytics() {
                 </p>
                 <div className="w-full h-1.5 bg-slate-950 rounded-full mt-3 overflow-hidden">
                   <div 
-                    className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500" 
+                    className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all duration-500" 
                     style={{ width: `${Math.min(Math.max(metrics.readinessPercentage, 0), 100)}%` }}
                   />
                 </div>
@@ -202,7 +202,7 @@ function Analytics() {
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <div>
               <h2 className="text-white text-xl font-semibold">Performance Trend</h2>
-              <p className="text-gray-500 text-sm mt-1">Overall history mapping scores over time</p>
+              <p className="text-gray-500 text-sm mt-1">Your scores over time</p>
             </div>
             <div className="mt-6">
               {allInterviews.length > 0 ? (
@@ -218,7 +218,7 @@ function Analytics() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
               <h2 className="text-white text-lg font-semibold mb-1">Average Score by Category</h2>
-              <p className="text-gray-500 text-xs mb-5">Your score limits across targeted areas</p>
+              <p className="text-gray-500 text-xs mb-5">Average score per category</p>
               {allInterviews.length > 0 ? (
                 <TopicChart data={interviewPerformance} />
               ) : (
@@ -230,7 +230,7 @@ function Analytics() {
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
               <h2 className="text-white text-lg font-semibold mb-1">Interview Distribution</h2>
-              <p className="text-gray-500 text-xs mb-5">Practiced category profiles layout volume</p>
+              <p className="text-gray-500 text-xs mb-5">Sessions by category</p>
               {allInterviews.length > 0 ? (
                 <PiePerformance data={interviewDistribution} />
               ) : (

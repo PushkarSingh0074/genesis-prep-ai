@@ -85,12 +85,12 @@ function Settings() {
               <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-6">
                 <div className="flex items-center gap-3 border-b border-slate-800/60 pb-4">
                   <FaMicrophone className="text-cyan-400 text-lg" />
-                  <h2 className="text-xl font-bold text-white">AI Voice Engine</h2>
+                  <h2 className="text-xl font-bold text-white">Interviewer voice</h2>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6">
                   <div className="flex flex-col gap-2">
-                    <label className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Pacing Speed</label>
+                    <label className="text-gray-400 text-xs font-semibold uppercase tracking-wider">Speaking speed</label>
                     <select
                       value={settings.speed}
                       onChange={(e) => updateSetting("speed", e.target.value)}
@@ -105,7 +105,7 @@ function Settings() {
 
                 <div className="flex flex-col gap-3 pt-2">
                   <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    <span>Output Volume</span>
+                    <span>Volume</span>
                     <span className="font-mono text-cyan-400 text-sm font-bold">{settings.volume}%</span>
                   </div>
                   <input
@@ -120,8 +120,8 @@ function Settings() {
 
                 <div className="flex justify-between items-center bg-slate-950/40 border border-slate-800/50 p-4 rounded-xl">
                   <div>
-                    <h3 className="text-white text-sm font-semibold">Auto-Read Out Loud</h3>
-                    <p className="text-gray-500 text-xs mt-1">Automatically read interview questions upon presentation.</p>
+                    <h3 className="text-white text-sm font-semibold">Read questions aloud</h3>
+                    <p className="text-gray-500 text-xs mt-1">Read each question aloud automatically.</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer select-none">
                     <input
@@ -138,14 +138,14 @@ function Settings() {
               <div className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-5">
                 <div className="flex items-center gap-3 border-b border-slate-800/60 pb-4">
                   <FaBell className="text-purple-400 text-lg" />
-                  <h2 className="text-xl font-bold text-white">Alert Signals & Notifications</h2>
+                  <h2 className="text-xl font-bold text-white">Notifications</h2>
                 </div>
 
                 <div className="divide-y divide-slate-800/50 space-y-4">
                   <div className="flex justify-between items-center pt-2">
                     <div>
-                      <h3 className="text-white text-sm font-semibold">Session Loop Notifications</h3>
-                      <p className="text-gray-500 text-xs mt-1">Receive scoring processing completion alert banners.</p>
+                      <h3 className="text-white text-sm font-semibold">Interview results</h3>
+                      <p className="text-gray-500 text-xs mt-1">Get notified when your interview score is ready.</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
@@ -160,8 +160,8 @@ function Settings() {
 
                   <div className="flex justify-between items-center pt-4">
                     <div>
-                      <h3 className="text-white text-sm font-semibold">Trophy Achievement Milestones</h3>
-                      <p className="text-gray-500 text-xs mt-1">Notify on reward unlock events instantly.</p>
+                      <h3 className="text-white text-sm font-semibold">Achievements</h3>
+                      <p className="text-gray-500 text-xs mt-1">Get notified when you unlock an achievement.</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
@@ -176,8 +176,8 @@ function Settings() {
 
                   <div className="flex justify-between items-center pt-4">
                     <div>
-                      <h3 className="text-white text-sm font-semibold">Resume Tracking Document Logs</h3>
-                      <p className="text-gray-500 text-xs mt-1">Receive warning notifications for stale profile contexts.</p>
+                      <h3 className="text-white text-sm font-semibold">Resume reminders</h3>
+                      <p className="text-gray-500 text-xs mt-1">Get reminded when your resume looks out of date.</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input

@@ -18,6 +18,10 @@ export const generatePDF = async () => {
   try {
     // Never leave the "Rendering..." toast spinning forever if the browser can't rasterise the page
     // Print layout: fixed desktop width, no inner scrollbars, no buttons
+    // The PDF is always dark, whatever theme the page is in
+    const root = document.documentElement;
+    const prevTheme = root.dataset.theme;
+    root.dataset.theme = "dark";
     report.classList.add("pdf-mode");
     await new Promise((r) => setTimeout(r, 1200)); // let entrance animations finish
     const dataUrl = await Promise.race([
@@ -25,6 +29,7 @@ export const generatePDF = async () => {
       new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000)),
     ]);
     report.classList.remove("pdf-mode");
+    root.dataset.theme = prevTheme;
 
     const image = new Image();
 
@@ -122,6 +127,7 @@ export const generatePDF = async () => {
     };
   } catch (error) {
     report.classList.remove("pdf-mode");
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
     console.error(error);
 
     toast.error(

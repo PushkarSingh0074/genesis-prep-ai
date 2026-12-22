@@ -152,7 +152,18 @@ function History() {
         <Topbar />
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-6">
-          
+
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Interview <span className="text-shimmer">history</span>
+            </h2>
+            <p className="mt-2 text-slate-400">
+              {interviews.length > 0
+                ? `${interviews.length} session${interviews.length === 1 ? "" : "s"} so far. Open one to see the full report.`
+                : "Your finished sessions will appear here."}
+            </p>
+          </div>
+
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="w-full sm:w-auto flex justify-end">
               <button
@@ -177,7 +188,7 @@ function History() {
           {showFilters && (
             <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-6 shadow-2xl backdrop-blur-md animate-fadeIn">
               <div className="flex justify-between items-center mb-5 border-b border-slate-800/50 pb-3">
-                <h3 className="text-white font-bold tracking-wide text-base">Filter Interviews</h3>
+                <h3 className="text-white font-bold tracking-wide text-base">Filters</h3>
                 {hasActiveFilters && (
                   <button
                     onClick={clearAllFilters}
@@ -190,7 +201,7 @@ function History() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 lg:grid-cols-5">
                 <div className="flex flex-col gap-2">
-                  <label className="text-gray-400 text-xs font-medium">Company Context</label>
+                  <label className="text-gray-400 text-xs font-medium">Company</label>
                   <select
                     value={filters.company}
                     onChange={(e) => setFilters({ ...filters, company: e.target.value })}
@@ -205,7 +216,7 @@ function History() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-gray-400 text-xs font-medium">Interview Track</label>
+                  <label className="text-gray-400 text-xs font-medium">Track</label>
                   <select
                     value={filters.type}
                     onChange={(e) => setFilters({ ...filters, type: e.target.value })}
@@ -213,20 +224,20 @@ function History() {
                   >
                     {dynamicInterviewTypes.map((type) => (
                       <option key={type} value={type}>
-                        {type === "All" ? "All Domains" : type}
+                        {type === "All" ? "All tracks" : type}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-gray-400 text-xs font-medium">Performance Score</label>
+                  <label className="text-gray-400 text-xs font-medium">Score</label>
                   <select
                     value={filters.score}
                     onChange={(e) => setFilters({ ...filters, score: e.target.value })}
                     className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-gray-300 outline-none hover:border-slate-700 transition cursor-pointer"
                   >
-                    <option value="All">All Marks</option>
+                    <option value="All">All scores</option>
                     <option value="90+">🎯 Top-Tier (90+)</option>
                     <option value="80+">💪 Excellent (80-89)</option>
                     <option value="70+">👍 Competent (70-79)</option>
@@ -235,7 +246,7 @@ function History() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-gray-400 text-xs font-medium">Session Medium</label>
+                  <label className="text-gray-400 text-xs font-medium">Mode</label>
                   <select
                     value={filters.mode}
                     onChange={(e) => setFilters({ ...filters, mode: e.target.value })}
@@ -248,13 +259,13 @@ function History() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-gray-400 text-xs font-medium">Session Status</label>
+                  <label className="text-gray-400 text-xs font-medium">Status</label>
                   <select
                     value={filters.status}
                     onChange={(e) => setFilters({ ...filters, status: e.target.value })}
                     className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-gray-300 outline-none hover:border-slate-700 transition cursor-pointer"
                   >
-                    <option value="All">All Lifecycles</option>
+                    <option value="All">All statuses</option>
                     <option value="Completed">Completed</option>
                     <option value="Cancelled">Cancelled</option>
                   </select>
@@ -307,11 +318,11 @@ function History() {
                 <table className="w-full sm:min-w-[800px] border-collapse">
                   <thead className="bg-slate-950/40 border-b border-slate-800">
                     <tr>
-                      <th className="text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Target Profile</th>
-                      <th className="hidden sm:table-cell text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Type Track</th>
-                      <th className="text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Score Index</th>
+                      <th className="text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Interview</th>
+                      <th className="hidden sm:table-cell text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Type</th>
+                      <th className="text-left p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Score</th>
                       <th className="hidden sm:table-cell text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Duration</th>
-                      <th className="hidden sm:table-cell text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Completion Date</th>
+                      <th className="hidden sm:table-cell text-left p-5 text-gray-400 text-sm font-semibold tracking-wider">Date</th>
                       <th className="text-center p-3 sm:p-5 text-gray-400 text-sm font-semibold tracking-wider">Actions</th>
                     </tr>
                   </thead>
@@ -436,7 +447,7 @@ function History() {
                     {filtered.length === 0 && interviews.length > 0 && (
                       <tr>
                         <td colSpan="6" className="py-12 text-center text-slate-500 bg-slate-950/20 text-sm font-medium">
-                          No logging items match your active dynamic filter criteria.
+                          No sessions match these filters.
                         </td>
                       </tr>
                     )}
@@ -448,7 +459,7 @@ function History() {
 
           <div className="flex justify-between items-center px-1">
             <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider">
-              Showing {filtered.length} of {interviews.length} Total Historical Sessions
+              Showing {filtered.length} of {interviews.length} sessions
             </p>
           </div>
 

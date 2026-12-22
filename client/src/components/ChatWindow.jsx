@@ -288,7 +288,7 @@ function ChatWindow({
       <div className="border-b border-slate-800 px-6 py-4 flex-shrink-0 bg-slate-900 z-10">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-4">
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center bg-gradient-to-r from-cyan-500 to-blue-600 ${aiState === "speaking" ? "animate-pulse" : ""}`}>
+            <div className={`w-11 h-11 rounded-full flex items-center justify-center bg-gradient-to-r from-cyan-500 to-sky-400 ${aiState === "speaking" ? "animate-pulse" : ""}`}>
               <FaRobot className="text-white text-base" />
             </div>
             <div>
@@ -385,7 +385,7 @@ function ChatWindow({
         {/* Progress Tracker */}
         <div className="mt-4">
           <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 transition-all duration-700" style={{ width: `${progress}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all duration-700" style={{ width: `${progress}%` }} />
           </div>
         </div>
       </div>
@@ -398,7 +398,7 @@ function ChatWindow({
 
         {aiState === "thinking" && (
           <div className="flex items-start gap-4 mb-6">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 flex items-center justify-center shadow-lg">
               <FaRobot className="text-white text-xs" />
             </div>
             <div className="bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3 min-w-[220px]">
@@ -414,7 +414,7 @@ function ChatWindow({
 
         {aiState === "speaking" && (
           <div className="flex items-start gap-4 mb-6">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg animate-pulse">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 flex items-center justify-center shadow-lg animate-pulse">
               <FaRobot className="text-white text-xs" />
             </div>
             <div className="bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3">

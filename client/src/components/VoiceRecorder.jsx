@@ -155,7 +155,7 @@ function VoiceRecorder({
                 ? "bg-red-500 shadow-red-500/40 hover:bg-red-600"
                 : isAnalyzing
                 ? "bg-slate-700 cursor-not-allowed opacity-60"
-                : "bg-gradient-to-r from-cyan-500 to-blue-600 shadow-cyan-500/30"
+                : "bg-gradient-to-r from-cyan-500 to-sky-400 shadow-cyan-500/30"
             }
           `}
         >
@@ -238,7 +238,7 @@ function VoiceRecorder({
             rounded-xl py-3 flex items-center justify-center gap-2 font-semibold transition
             ${
               transcript.trim() && !isAnalyzing
-                ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:opacity-90 shadow-lg shadow-cyan-500/30"
+                ? "bg-gradient-to-r from-cyan-500 to-sky-400 text-white hover:opacity-90 shadow-lg shadow-cyan-500/30"
                 : "bg-slate-800 text-gray-500 cursor-not-allowed"
             }
           `}

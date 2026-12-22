@@ -86,7 +86,7 @@ function MessageBubble({
             rounded-full
             bg-gradient-to-r
             from-cyan-500
-            to-blue-600
+            to-sky-400
             flex
             items-center
             justify-center
@@ -220,7 +220,7 @@ function MessageBubble({
             rounded-full
             bg-gradient-to-r
             from-cyan-500
-            to-blue-600
+            to-sky-400
             flex
             items-center
             justify-center

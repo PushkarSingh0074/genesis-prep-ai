@@ -396,7 +396,7 @@ function Profile() {
                   </div>
                   {resumeAnalysis && (
                     <div className="px-3.5 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-xs font-bold text-cyan-400 uppercase tracking-wide">
-                      ATS Match Index
+                      ATS match
                     </div>
                   )}
                 </div>
@@ -425,7 +425,7 @@ function Profile() {
                         onClick={() => openPdfAsset(resumeAnalysis)}
                         className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition whitespace-nowrap"
                       >
-                        View PDF Document
+                        View PDF
                       </button>
                       
                       <button 
@@ -447,7 +447,7 @@ function Profile() {
                 ) : (
                   <div className={`border-2 border-dashed rounded-xl p-8 text-center transition ${isDragActive ? "border-cyan-500 bg-cyan-500/5" : "border-slate-800"}`}>
                     <FaUpload className="mx-auto text-3xl text-slate-700 mb-3" />
-                    <h4 className="text-sm font-bold text-slate-400">No core tracking profile uploaded yet</h4>
+                    <h4 className="text-sm font-bold text-slate-400">No resume uploaded yet</h4>
                     <button 
                       disabled={uploading}
                       onClick={() => fileInputRef.current?.click()} 
@@ -505,7 +505,7 @@ function Profile() {
                     </div>
 
                     <div className="space-y-4">
-                      <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Diagnostic Architecture Metrics</h4>
+                      <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Resume analysis</h4>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {[
                           { title: "Extracted Skills", value: `${resumeAnalysis.keywordsFound?.length || 0} Nodes` },
@@ -533,7 +533,7 @@ function Profile() {
                   <span className="font-mono text-cyan-400">{profileCompletionDetails.percentage}%</span>
                 </div>
                 <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500" style={{ width: `${profileCompletionDetails.percentage}%` }} />
+                  <div className="h-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all duration-500" style={{ width: `${profileCompletionDetails.percentage}%` }} />
                 </div>
                 <p className="text-[11px] text-gray-400 font-medium font-mono">
                   ⚡ {profileCompletionDetails.filled} / {profileCompletionDetails.total} fields completed
@@ -669,30 +669,30 @@ function Profile() {
               className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden z-10 text-slate-200"
             >
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/20">
-                <h3 className="text-lg font-bold text-white">Edit Profile Identity</h3>
+                <h3 className="text-lg font-bold text-white">Edit profile</h3>
                 <button type="button" onClick={() => setIsEditModalOpen(false)} className="text-gray-400 hover:text-white transition"><FaTimes /></button>
               </div>
 
               <form onSubmit={handleUpdateProfile} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Candidate Name</label>
+                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Name</label>
                     <input type="text" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Phone Identifier</label>
+                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Phone</label>
                     <input type="text" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-400">University / College</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-gray-400">College</label>
                   <input type="text" value={formData.college} onChange={(e) => setFormData({ ...formData, college: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Academic Branch</label>
+                    <label className="text-xs font-bold uppercase tracking-wider text-gray-400">Branch</label>
                     <input type="text" value={formData.branch} onChange={(e) => setFormData({ ...formData, branch: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition" />
                   </div>
                   <div className="space-y-1.5">
@@ -702,18 +702,18 @@ function Profile() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5"><FaLink className="text-[10px]" /> LinkedIn Profile Link</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5"><FaLink className="text-[10px]" /> LinkedIn</label>
                   <input type="url" value={formData.linkedin} onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition font-mono" placeholder="https://linkedin.com/in/username" />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5"><FaLink className="text-[10px]" /> GitHub Repository Link</label>
+                  <label className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5"><FaLink className="text-[10px]" /> GitHub</label>
                   <input type="url" value={formData.github} onChange={(e) => setFormData({ ...formData, github: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500 transition font-mono" placeholder="https://github.com/username" />
                 </div>
 
                 <div className="flex items-center justify-end gap-3 border-t border-slate-800 pt-4 mt-6">
                   <button type="button" onClick={() => setIsEditModalOpen(false)} className="px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white transition">Cancel</button>
-                  <button type="submit" className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl text-xs font-bold tracking-wide text-white shadow-lg transition shadow-cyan-500/20">Preserve Changes</button>
+                  <button type="submit" className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-sky-400 rounded-xl text-xs font-bold tracking-wide text-white shadow-lg transition shadow-cyan-500/20">Save changes</button>
                 </div>
               </form>
             </motion.div>

@@ -48,7 +48,7 @@ function InterviewLoading() {
       if (!cancelLoading) {
         // New interview: drop any leftover progress from a previous one
         ["active_interview_session", "active_interview_current_question", "active_interview_elapsed_seconds"].forEach((k) => localStorage.removeItem(k));
-        navigate("/interview", { state });
+        navigate("/interview", { state, replace: true }); // replace: Back from the interview must not replay this screen and reset progress
       }
     }, 800 + Math.random() * 900);
 

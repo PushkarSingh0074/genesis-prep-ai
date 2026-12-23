@@ -47,6 +47,7 @@ function Interview() {
   const [currentQuestion, setCurrentQuestion] = useState(() => {
     return parseInt(localStorage.getItem("active_interview_current_question") || "1", 10);
   });
+  const [startIndex] = useState(() => Math.max(currentQuestion - 1, 0)); // 0-based question to resume at
   const [seconds, setSeconds] = useState(() => {
     return parseInt(localStorage.getItem("active_interview_elapsed_seconds") || "0", 10);
   });
@@ -171,6 +172,7 @@ function Interview() {
               voiceMessage={voiceMessage}
               setVoiceMessage={setVoiceMessage}
               onQuestionChange={setCurrentQuestion}
+              startIndex={startIndex}
               setIsAnalyzing={setIsAnalyzing}
               duration={seconds}
               onComplete={flushSessionCache}

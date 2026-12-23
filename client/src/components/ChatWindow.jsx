@@ -19,6 +19,7 @@ function ChatWindow({
   voiceMessage,
   setVoiceMessage,
   onQuestionChange,
+  startIndex = 0, // resume here after a page refresh
   setIsAnalyzing,
   duration,
   onComplete,
@@ -28,13 +29,14 @@ function ChatWindow({
   const questions = interview?.questions || [];
   const interviewId = interview?._id;
 
-  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const first = Math.min(Math.max(startIndex, 0), Math.max(questions.length - 1, 0));
+  const [currentQuestion, setCurrentQuestion] = useState(first);
   
   // Handled initial setup safely
   const [messages, setMessages] = useState([
     {
       sender: "AI",
-      text: questions[0]?.question || "Preparing interview...",
+      text: questions[first]?.question || "Preparing interview...",
     },
   ]);
 
@@ -190,7 +192,7 @@ function ChatWindow({
     
     requestAnimationFrame(() => {
       setTimeout(() => {
-        speak(questions[0]?.question || "");
+        speak(questions[first]?.question || "");
       }, 300);
     });
   }, [mode, questions]);

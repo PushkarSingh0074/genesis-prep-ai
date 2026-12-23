@@ -2,11 +2,16 @@ import { useState, useRef, useEffect } from "react";
 import { FaPaperPlane } from "react-icons/fa";
 import { motion } from "framer-motion";
 
-function InputBox({ sendMessage, disabled = false }) {
+function InputBox({ sendMessage, disabled = false, restore = null }) {
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
 
   const textareaRef = useRef(null);
+
+  // A send failed: put the answer back so the user can retry without retyping
+  useEffect(() => {
+    if (restore?.text) setText((current) => current || restore.text);
+  }, [restore]);
 
   // Auto resize textarea
   useEffect(() => {

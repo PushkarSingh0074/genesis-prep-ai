@@ -52,6 +52,7 @@ function ChatWindow({
   const autoRead = readSettings().autoRead !== false;
   const [speechPitch, setSpeechPitch] = useState(() => parseFloat(localStorage.getItem("speech_pitch") ?? "1.0"));
 
+  const [restore, setRestore] = useState(null); // answer to put back in the box after a failed send
   const isSendingRef = useRef(false);
   const messagesEndRef = useRef(null);
   const lastVoiceMessage = useRef("");
@@ -268,6 +269,9 @@ function ChatWindow({
         return;
       }
       toast.error(err.response?.data?.message || "Unable to evaluate answer. Please try again.");
+      // Take the unsent answer back out of the chat and into the box, so it is not lost
+      setMessages((prev) => (prev.at(-1)?.sender === "You" ? prev.slice(0, -1) : prev));
+      setRestore({ text });
       setAiState("ready");
       if (setIsAnalyzing) setIsAnalyzing(false);
       isSendingRef.current = false; 
@@ -446,7 +450,7 @@ function ChatWindow({
       {/* Input / Control Footer Panel */}
       <div className="border-t border-slate-800/70 flex-shrink-0">
         <div className="p-4">
-          <InputBox sendMessage={sendMessage} disabled={aiState !== "ready"} />
+          <InputBox sendMessage={sendMessage} disabled={aiState !== "ready"} restore={restore} />
         </div>
 
       </div>

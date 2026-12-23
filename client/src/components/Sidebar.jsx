@@ -100,7 +100,7 @@ function Sidebar() {
       </div>
 
       {/* Navigation Links */}
-      <div className="flex-1 px-4 space-y-2 overflow-y-auto overflow-x-hidden max-md:flex max-md:space-y-0 max-md:overflow-visible max-md:px-1 max-md:justify-around">
+      <div className="flex-1 px-4 space-y-2 overflow-y-auto overflow-x-hidden max-md:flex max-md:space-y-0 max-md:overflow-visible max-md:px-1 max-md:justify-around max-md:min-w-0">
         {navItems.map((item) => {
           const active = location.pathname === item.path;
 
@@ -116,7 +116,7 @@ function Sidebar() {
                 rounded-xl
                 px-4
                 py-3
-                max-md:px-3 max-md:py-2.5
+                max-md:px-0 max-md:py-2.5 max-md:flex-1 max-md:min-w-0 max-md:justify-center
                 transition-all
                 duration-300
                 ${
@@ -151,7 +151,7 @@ function Sidebar() {
       </div>
 
       {/* Footer Details */}
-      <div className="border-t border-slate-800 p-4 space-y-4 max-md:border-t-0 max-md:p-0 max-md:pr-1">
+      <div className="border-t border-slate-800 p-4 space-y-4 max-md:border-t-0 max-md:p-0 max-md:pr-1 max-md:shrink-0">
         {/* Logout Action */}
         <button
           onClick={handleLogout}

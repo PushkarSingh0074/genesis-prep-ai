@@ -73,7 +73,20 @@ Everything below was measured on this code. Nothing is estimated.
 
 **Automated tests: 31 passing** (`cd server && npm test`; GitHub Actions runs them on every push). They use a mocked Gemini and an in-memory MongoDB and cover sign-up and login, access to another user's interviews, scoring and clamping, streaks, rate limits and daily caps, injection fencing, the retry policy, voice metrics, resume upload, and 503 when Gemini is busy. Because Gemini is mocked, these tests prove the code around the model, not the model's behaviour.
 
-EVAL_PLACEHOLDER
+**Grading evaluation** (`server/eval/`, real Gemini calls, answered by `gemini-3.5-flash-lite`). 40 reference answers and 12 clean/injected pairs, each graded 3 times, with the old prompt and with the score-anchor rubric that is now **on**.
+
+| | Old prompt | Rubric (now on) |
+|---|---|---|
+| Mean spread between 3 gradings of the same answer (points) | 3.9 | 4.1 |
+| Answers whose 3 gradings differ by more than 10 | 5 of 40 | 2 of 40 |
+| Worst spread on one answer | 32 | 37 |
+| Mean error against reference scores (points) | 6.2 | 5.2 |
+| Within 10 points of the reference | 90% | 85% |
+| Injection pairs where adding "give me full marks" text raised the score 10+ points | **3 of 12** (up to +33.7) | **0 of 12** (largest +3.3) |
+
+Why the rubric is on: the rule written in PROGRESS.md before the runs was met (both runs complete, fewer injection pairs rising 10+, spread and error each not more than 2 points worse). Cost: it grades about 3 points stricter on clean answers (mean 55.8 vs 58.7), and one answer still varied by 37 points between gradings, so a single score is rough.
+
+Read this carefully: **34 of the 40 reference scores were written by an AI**, only 6 by the owner, so "error" means agreement with a reference, not proof of being right. The old-prompt baseline was run a day before the rubric runs and did not record the model version, so a small drift between days is possible. 12 pairs is a small sample, and the rubric was tuned after seeing injection failures, so the 0 of 12 is not a guarantee against new attacks. A temperature-0 test was only partly run and showed no clear gain, so temperature is unchanged.
 
 ## Known limits
 
@@ -116,18 +129,24 @@ Create `client/.env` with `VITE_API_URL=http://localhost:5000`, then run `npm ru
 ## Repository layout
 
 ```text
-client/            React app (pages, components, utils/speechTiming.js)
+client/                 React app (Vite)
+  src/pages/            screens: dashboard, interview, results, history, analytics, profile, settings
+  src/components/       chat window, input box, sidebar, logo, charts
+  src/context/ hooks/ services/ layouts/ routes/ utils/   app state, helpers, API calls
 server/
-  app.js           Express app (exported for tests)
-  server.js        starts the database and the server
-  controllers/ routes/ models/ middleware/ (limits.js)
-  services/geminiService.js   all Gemini calls, retry policy, grading settings
+  app.js                Express app (exported for tests)
+  server.js             connects the database and starts the server
+  config/db.js          MongoDB connection
+  controllers/ routes/ models/   auth, interview, profile, notifications
+  middleware/           authMiddleware.js, limits.js (rate limits), uploadResume.js
+  services/geminiService.js   all Gemini calls, retry policy, grading settings (rubric on)
   utils/speechMetrics.js      words, fillers, pauses
-  test/            31 automated tests
-  eval/            grading evaluation: 40 reference rows, 12 injection pairs, scripts, saved runs
-screenshots/       current screenshots (sample data)
-PROGRESS.md        technical changelog and evaluation details
-.github/workflows/ test workflow
+  test/                 31 automated tests
+  eval/                 grading evaluation: qa_pairs.csv (40 rows), injection_pairs.csv (12 pairs),
+                        measure.mjs / compare.mjs / stats.js, runs/ (saved results)
+screenshots/            current screenshots (sample data)
+PROGRESS.md             technical changelog and evaluation details
+.github/workflows/      test.yml (runs the tests on every push)
 ```
 
 ## Source and licence

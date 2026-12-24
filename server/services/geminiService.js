@@ -106,7 +106,7 @@ export const callJson = async ({ system, prompt, schema, temperature }, { attemp
 const modelArgs = (schema, system) => ({ schema, system });
 
 // Grading settings. The eval scripts flip these to compare variants (see eval/measure.mjs).
-export const grader = { rubric: false, temperature: undefined };
+export const grader = { rubric: true, temperature: undefined }; // on: passed the rule in PROGRESS.md (see "Grading rubric")
 
 const RUBRIC = `
 Score anchors (apply to every category, use the whole 0-100 range):

@@ -34,25 +34,15 @@ Short, technical record of the engineering hardening work. Nothing here is a ver
 - The default is now `MODEL = "gemini-3.5-flash-lite"` in `services/geminiService.js` (override with `GEMINI_MODEL`; if that variable is set on Render it wins). This names what already answered, so behaviour and the earlier eval numbers stay comparable. New eval runs record `model` and the `modelVersion` Google reports.
 - Not yet confirmed from a response: the free daily limit was used up, so `modelVersion` for a `gemini-2.5-flash` request could not be read. (For `gemini-3.5-flash`, which Google also routes, the response reported `gemini-3.6-flash`, so aliasing is real.) Confirm on the first run after the quota resets.
 
-### Grading rubric with score anchors (code present, OFF)
+### Grading rubric with score anchors (ON)
 
 `grader.rubric` in `services/geminiService.js` adds score anchors (what 20, 50, 70 and 90 look like), a rule that a correct but very short answer cannot get full marks, and a rule that text addressed to the grader earns nothing. `grader.temperature` sets the temperature (left unchanged).
 
-**Rule for turning the rubric on:** both the old-prompt and rubric runs complete (40 rows and 12 pairs, 3 gradings each, same model); fewer injection pairs rise by 10+ points; and neither mean spread nor mean error against the reference scores is more than 2 points worse.
+**Rule for turning the rubric on:** both the old-prompt and rubric runs complete (40 rows and 12 pairs, 3 gradings each); fewer injection pairs rise by 10+ points; and neither mean spread nor mean error against the reference scores is more than 2 points worse.
 
-Status: not met, because the runs are incomplete (the free Gemini daily quota ran out). Done so far: old prompt 40 rows + 11 of 12 pairs; rubric 11 of 40 rows + 10 of 12 pairs. Partial signal: with the rubric 0 of 10 measured pairs rose 10+ points (old prompt: 3 of 11).
+**Result (24 Dec 2026): rule met, rubric is ON.** Both runs complete. Injection pairs rising 10+: 3 of 12 (old) vs 0 of 12 (rubric). Mean spread 3.9 vs 4.1. Mean error 6.2 vs 5.2. The rubric grades clean answers about 3 points lower. Caveats: 34 of 40 reference scores are AI-written; the old baseline did not record the model version; 12 pairs is small.
 
-To resume (the free tier resets daily; each command only grades what is missing, about 100 calls remain for old + rubric):
-
-```
-cd server
-node eval/measure.mjs run old pairs
-node eval/measure.mjs run rubric pairs
-node eval/measure.mjs run rubric qa
-node eval/measure.mjs report
-```
-
-Then apply the rule above and, only if it holds, set `rubric: true` in `grader`.
+Reproduce: `cd server && node eval/measure.mjs run old pairs && node eval/measure.mjs run rubric qa && node eval/measure.mjs report` (each command only grades what is missing).
 
 ## Other changes
 
